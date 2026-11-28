@@ -221,6 +221,13 @@ export interface Session {
   current: boolean;
 }
 
+/** One address an account has signed in from, from GET /auth/login-history. */
+export interface UserIP {
+  ip: string;
+  first_seen_at: number;
+  last_seen_at: number;
+}
+
 export type ChannelType = "text" | "voice" | "category" | "dm" | "group_dm" | "subchat" | "announcement" | "forum" | "media" | "link" | "thread" | "private_thread";
 
 export interface Channel {

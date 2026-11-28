@@ -27,6 +27,7 @@ function groups(pttKey: string | null, binds: Keybinds): { head: string; rows: [
         [`${alt} ↑ / ↓`, t("modals.shortcutsHelp.previousNextConversation")],
         [`${alt} ↑ / ↓`, t("modals.shortcutsHelp.moveTheFocusedItem")],
         [`${mod} /`, t("modals.shortcutsHelp.thisList")],
+        ["?", t("modals.shortcutsHelp.thisList")],
       ],
     },
     {

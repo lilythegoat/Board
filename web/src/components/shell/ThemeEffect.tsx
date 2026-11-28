@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { useToday } from "@/components/common/SeasonalPerch";
 import { applyTheme, rememberAppearance, rememberedAppearance, type Appearance } from "@/lib/theme";
+import { setHourCycle } from "@/lib/time";
 import { sanitizeThemes } from "@/lib/look/customTheme";
 import { useLookDraft } from "@/lib/look/draft";
 import { seasonalOrDefault } from "@/lib/look/seasonal";
@@ -18,6 +19,7 @@ export function ThemeEffect() {
   const animateNames = useSettings((s) => s.settings.animateNames);
   const reducedMotion = useSettings((s) => s.settings.reducedMotion);
   const underlineLinks = useSettings((s) => s.settings.underlineLinks);
+  const hourCycle = useSettings((s) => s.settings.hourCycle);
   const rawThemes = useSettings((s) => s.settings.customThemes);
   const systemThemes = useSettings((s) => s.settings.systemThemes);
   const draft = useLookDraft((d) => d.theme);
@@ -46,6 +48,10 @@ export function ThemeEffect() {
     const now = seasonalOrDefault(theme, today);
     if (now !== theme) patch({ theme: now });
   }, [loaded, theme, today, patch]);
+  // Times everywhere read the clock the account chose (lib/time).
+  useEffect(() => {
+    setHourCycle(hourCycle);
+  }, [hourCycle]);
 
   useEffect(() => {
     applyTheme(look, draft);

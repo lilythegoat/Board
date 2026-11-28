@@ -64,6 +64,14 @@ export function Shortcuts() {
         if (!ui.modals.some((m) => m.kind === "shortcuts")) ui.openModal("shortcuts");
         return;
       }
+      // "?" on its own opens the same list: Ctrl+/ is the shortcut the list
+      // already taught, and "?" is the one people reach for first. Never
+      // from a text field, and never over another dialog or the quick switcher.
+      if (e.key === "?" && !mod && !inEditable(e.target) && !ui.modal && !ui.quickSwitcher) {
+        e.preventDefault();
+        if (!ui.modals.some((m) => m.kind === "shortcuts")) ui.openModal("shortcuts");
+        return;
+      }
       if (mod && e.code === "KeyE" && !ui.modal) {
         e.preventDefault();
         window.dispatchEvent(new CustomEvent("ec:open-emoji"));
@@ -102,7 +110,7 @@ export function Shortcuts() {
         const inServer = loc.pathname.match(/^\/channels\/(\d+)\/(\d+)/);
         const list = inServer
           ? (() => {
-              const tree = channelTree(byId, inServer[1]!);
+              const tree = channelTree(byId, inServer[1]!, useSettings.getState().settings.channelSort);
               return [...tree.loose, ...tree.categories.flatMap((c) => c.children)].filter((c) => c.type === "text" || c.type === "voice");
             })()
           : selectDMs(byId);

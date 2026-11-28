@@ -9,7 +9,7 @@ import { type ReactNode, memo, useCallback, useEffect, useId, useMemo, useRef, u
 import { Avatar } from "@/components/common/Avatar";
 import { Markdown, isEmojiOnly, parse, plainText } from "@/markdown";
 import { useRowRenderCtx } from "@/lib/markdownCtx";
-import { formatExact, formatFull, formatShortDate, formatTime, formatTimestamp } from "@/lib/time";
+import { formatExact, formatFull, formatListWhen, formatShortDate, formatTime, formatTimestamp } from "@/lib/time";
 import { useAuth } from "@/stores/auth";
 import { useMessages, type DecryptedMessage, type PendingUpload } from "@/stores/messages";
 import { useSettings } from "@/stores/settings";
@@ -240,6 +240,7 @@ export const MessageItem = memo(function MessageItem({ msg, groupStart, pending,
   const closeHookCard = useCallback(() => setHookCard(null), []);
   const editing = useUI((u) => !preview && u.editing?.channelId === msg.channel_id && u.editing.messageId === msg.id);
   const dev = useSettings((st) => st.settings.developerMode);
+  const fullTimes = useSettings((st) => st.settings.fullMessageTimes);
   const serverId = useChannels((c) => c.byId[msg.channel_id]?.server_id ?? null);
   // the author's colours and role icon only, so a change to anyone else in the server leaves this row alone
   const look = useMemberLook(serverId, msg.webhook_id ? undefined : msg.author_id);
@@ -405,7 +406,7 @@ export const MessageItem = memo(function MessageItem({ msg, groupStart, pending,
         </>
       ) : (
         <>
-          <span className={s.gutterTime} title={formatFull(msg.created_at)} aria-hidden="true">{formatTime(msg.created_at)}</span>
+          <span className={s.gutterTime} title={formatFull(msg.created_at)} aria-hidden="true">{fullTimes ? formatListWhen(msg.created_at) : formatTime(msg.created_at)}</span>
           <span className="visually-hidden" id={whoId}>{t("chat.messageItem.whoWhen", { name, time: formatTimestamp(msg.created_at) })}</span>
         </>
       )}
@@ -483,6 +484,8 @@ function MessageContent({ msg, name, id, pending, upload }: { msg: DecryptedMess
   // a link to a channel or message is a pill in the text; a card sent for one by an older app is left off
   const shownEmbeds = msg.payload?.embeds?.length && !(msg.flags & MSG_FLAG_SUPPRESS_EMBEDS) ? (msg.payload.embeds as UnfurlResult[]).filter((e) => !jumpTarget(e.url)) : null;
   const embeds = shownEmbeds?.length ? shownEmbeds : null;
+  // the link previews ride along so a link in the text can show its card on hover
+  const ctxWithEmbeds = useMemo(() => (embeds ? { ...ctx, embeds } : ctx), [ctx, embeds]);
   // Pictures and GIFs stand alone; audio and video keep their original link above the player.
   const mediaOnly = !!embeds && imagePreviews && isOnlyMediaLinks(msg.payload?.t ?? "", embeds);
   const hiddenGif = !mediaOnly && isBareGifPath(msg.payload?.t ?? "");
@@ -520,7 +523,7 @@ function MessageContent({ msg, name, id, pending, upload }: { msg: DecryptedMess
         ) : (
           <>
             {hiddenGif ? <span className={s.waiting} data-testid="gif-not-shown"><ImageOff size={14} aria-hidden="true" /> {t("chat.messageItem.gifNotShown")}</span> : null}
-            {text ? <Markdown source={text} ctx={ctx} jumbo={jumbo} /> : null}
+            {text ? <Markdown source={text} ctx={ctxWithEmbeds} jumbo={jumbo} /> : null}
             {msg.edited_at ? <span className={s.edited} title={formatFull(msg.edited_at)}>{t("chat.messageItem.edited")}</span> : null}
           </>
         )}

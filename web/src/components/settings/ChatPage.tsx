@@ -28,9 +28,21 @@ export default function ChatPage() {
           </span>
         </label>
       ))}
+      <h3 className={s.h5} data-setting="hourCycle">{t("board40.clock.title")}</h3>
+      {(["auto", "12", "24"] as const).map((c) => (
+        <label key={c} className={s.radio} data-on={st.hourCycle === c}>
+          <input type="radio" name="clock" checked={st.hourCycle === c} onChange={() => patch({ hourCycle: c })} />
+          <span className={s.radioText}>
+            <span className={s.radioLabel}>{c === "auto" ? t("board40.clock.auto") : c === "12" ? t("board40.clock.twelveHour") : t("board40.clock.twentyFourHour")}</span>
+            <span className={s.radioDesc}>{c === "auto" ? t("board40.clock.autoDesc") : c === "12" ? t("board40.clock.twelveHourDesc") : t("board40.clock.twentyFourHourDesc")}</span>
+          </span>
+        </label>
+      ))}
+      <Toggle setting="fullMessageTimes" checked={st.fullMessageTimes} onChange={(v) => patch({ fullMessageTimes: v })} label={t("board40.messageTimes.full")} description={t("board40.messageTimes.fullHint")} />
       <h3 className={s.h5}>{t("settings.chat.linksAndMedia")}</h3>
       <Toggle setting="linkPreviews" checked={st.linkPreviews} onChange={(v) => patch({ linkPreviews: v })} label={t("settings.privacy.fetchLinkPreviewsWhenISend")} description={t("settings.privacy.yourDeviceAsksTheServerTo")} />
       <Toggle setting="imagePreviews" checked={st.imagePreviews} onChange={(v) => patch({ imagePreviews: v })} label={t("settings.privacy.showEmbeddedImagesAndGifsFrom")} description={t("settings.privacy.picturesGifsAndVideosFromLinks")} />
+      <Toggle setting="autoplayGifs" checked={st.autoplayGifs !== false} onChange={(v) => patch({ autoplayGifs: v })} label={t("board40.gif.autoplayGifs")} description={t("board40.gif.autoplayGifsHint")} />
       <h3 className={s.h5}>{t("settings.chat.messageBox")}</h3>
       <Toggle setting="spellcheck" checked={st.spellcheck !== false} onChange={(v) => patch({ spellcheck: v })} label={t("settings.appearance.spellCheck")} description={t("settings.appearance.underlinesMisspelledWordsInTheMessage")} />
       {st.spellWords.length ? (
@@ -67,6 +79,17 @@ export default function ChatPage() {
         label={t("settings.notifications.readTtsAloud")}
         description={t("settings.notifications.readTtsAloudHint")}
       />
+      <h3 className={s.h5} data-setting="channelSort">{t("board40.channelList.title")}</h3>
+      <Toggle setting="hideMutedChannels" checked={st.hideMutedChannels} onChange={(v) => patch({ hideMutedChannels: v })} label={t("board40.channelList.hideMutedChannels")} description={t("board40.channelList.hideMutedChannelsHint")} />
+      {(["position", "name"] as const).map((o) => (
+        <label key={o} className={s.radio} data-on={st.channelSort === o}>
+          <input type="radio" name="channelSort" checked={st.channelSort === o} onChange={() => patch({ channelSort: o })} />
+          <span className={s.radioText}>
+            <span className={s.radioLabel}>{o === "position" ? t("board40.channelList.channelSortPosition") : t("board40.channelList.channelSortName")}</span>
+            <span className={s.radioDesc}>{o === "position" ? t("board40.channelList.channelSortPositionDesc") : t("board40.channelList.channelSortNameDesc")}</span>
+          </span>
+        </label>
+      ))}
     </>
   );
 }

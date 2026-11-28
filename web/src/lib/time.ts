@@ -33,15 +33,30 @@ const OPTIONS: Record<Kind, Intl.DateTimeFormatOptions> = {
 
 const cache = new Map<string, Intl.DateTimeFormat>();
 
+/**
+ * How times read, set from settings (ThemeEffect, from settings.hourCycle):
+ * the language's own way, or 12- or 24-hour. The formatters are cached per
+ * language and cycle, so changing it rebuilds them.
+ */
+let hourCycle: "auto" | "12" | "24" = "auto";
+export function setHourCycle(v: "auto" | "12" | "24"): void {
+  if (v === hourCycle) return;
+  hourCycle = v;
+  cache.clear();
+}
+
 function fmt(kind: Kind): Intl.DateTimeFormat {
   const locale = translator().locale;
-  const key = `${locale}:${kind}`;
+  const key = `${locale}:${kind}:${hourCycle}`;
   let f = cache.get(key);
   if (!f) {
+    // only the kinds that carry an hour take the cycle; dates alone read the same either way
+    const options: Intl.DateTimeFormatOptions = { ...OPTIONS[kind] };
+    if ("hour" in options && hourCycle !== "auto") options.hourCycle = hourCycle === "12" ? "h12" : "h23";
     try {
-      f = new Intl.DateTimeFormat(locale, OPTIONS[kind]);
+      f = new Intl.DateTimeFormat(locale, options);
     } catch {
-      f = new Intl.DateTimeFormat(undefined, OPTIONS[kind]);
+      f = new Intl.DateTimeFormat(undefined, options);
     }
     cache.set(key, f);
   }

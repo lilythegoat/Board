@@ -73,16 +73,33 @@ export interface ChannelTree {
   /** Channels with no category, in order. */
   loose: Channel[];
   categories: { category: Channel; children: Channel[] }[];
+  /** This account's favourited channels of the server, in star order (lib/favoriteChannels). */
+  favorites: Channel[];
 }
 
-/** Groups a server's channels into categories the way the sidebar draws them. */
-export function channelTree(byId: Record<string, Channel>, serverId: string): ChannelTree {
+/**
+ * Groups a server's channels into categories the way the sidebar draws
+ * them. `sort` is this account's order only: "name" puts the channels A to
+ * Z inside each category (categories themselves keep the server's order),
+ * and never writes positions back. `favoriteIds` are the server's starred
+ * channels: they come back as `favorites` and leave their usual place.
+ */
+export function channelTree(byId: Record<string, Channel>, serverId: string, sort: "position" | "name" = "position", favoriteIds: string[] = []): ChannelTree {
   const all = selectServerChannels(byId, serverId);
   const cats = all.filter((c) => c.type === "category");
   const catIds = new Set(cats.map((c) => c.id));
-  const loose = all.filter((c) => c.type !== "category" && (!c.parent_id || !catIds.has(c.parent_id)));
-  const categories = cats.map((category) => ({ category, children: all.filter((c) => c.type !== "category" && c.parent_id === category.id) }));
-  return { loose, categories };
+  const byName = (a: Channel, b: Channel) => a.name.localeCompare(b.name) || compareIds(a.id, b.id);
+  const order = (list: Channel[]) => (sort === "name" ? [...list].sort(byName) : list);
+  const favorites: Channel[] = [];
+  for (const id of favoriteIds) {
+    const ch = byId[id];
+    if (ch && ch.server_id === serverId && ch.type !== "category") favorites.push(ch);
+  }
+  const favSet = new Set(favorites.map((c) => c.id));
+  const hideFavs = (list: Channel[]) => list.filter((c) => !favSet.has(c.id));
+  const loose = order(hideFavs(all.filter((c) => c.type !== "category" && (!c.parent_id || !catIds.has(c.parent_id)))));
+  const categories = cats.map((category) => ({ category, children: order(hideFavs(all.filter((c) => c.type !== "category" && c.parent_id === category.id))) }));
+  return { loose, categories, favorites };
 }
 
 /** DM and group DM channels, most recent activity first. */

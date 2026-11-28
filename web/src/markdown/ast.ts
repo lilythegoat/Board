@@ -1,3 +1,5 @@
+import type { UnfurlResult } from "@/api/types";
+
 // AST for Nexa's markdown.
 //
 // The parser produces a flat-ish tree of these nodes. Block nodes (paragraph,
@@ -64,6 +66,8 @@ export interface RenderCtx {
    * line is already the way to the message.
    */
   inert?: boolean;
+  /** The message's link previews, so a link can show its card on hover (components/chat/LinkHoverPreview). */
+  embeds?: UnfurlResult[];
   /** Emoji drawn as their :name: in words: another server's, in a message whose author may not use them there. */
   plainEmoji?: (id: string) => boolean;
   /** Draws a note's file where the text has it; without it the file's name stands in. */

@@ -12,10 +12,15 @@ import type { CustomCss, CustomTheme, PluginEntry } from "@/lib/look/types";
 import { sanitizeUsage, type EmojiUsage } from "@/lib/emojiUsage";
 import { DEFAULT_SOUNDS, sanitizeSounds, type SoundSettings } from "@/lib/soundPacks";
 import { sanitizeKeybinds, sanitizePluginKeybinds, type Keybinds, type PluginKeybinds } from "@/lib/keybinds";
+import { sanitizeFavoriteChannels } from "@/lib/favoriteChannels";
 
 /** A classic theme, "system", or the id of a gallery preset or a custom theme (lib/look). */
 export type Theme = "dark" | "light" | "ash" | "onyx" | "system" | (string & {});
 export type NotificationLevel = "all" | "mentions" | "none";
+/** How times read: the language's own way, or 12- or 24-hour (lib/time). */
+export type HourCycle = "auto" | "12" | "24";
+/** How a server's channels are ordered for this account only: the server's positions, or A to Z. */
+export type ChannelSort = "position" | "name";
 /** What a notification may show: the sender and the text, the sender only, or neither. */
 export type NotificationPreview = "full" | "name" | "none";
 export type ShareResolution = "720p" | "1080p" | "1440p" | "source";
@@ -117,6 +122,16 @@ export interface Settings {
    */
   fontFace: FontFace;
   messageDisplay: "cozy" | "compact";
+  hourCycle: HourCycle;
+  /** GIFs in messages start moving as soon as they appear; off, they wait for a tap. */
+  autoplayGifs: boolean;
+  /** Muted channels stay out of a server's channel list (the open one stays put). */
+  hideMutedChannels: boolean;
+  channelSort: ChannelSort;
+  /** The time beside a grouped message reads with its date, not just the hour. */
+  fullMessageTimes: boolean;
+  /** Channels starred per server, by server id, in the order they were starred (lib/favoriteChannels). */
+  favoriteChannels: Record<string, string[]>;
   reducedMotion: boolean;
   underlineLinks: boolean;
   /** BCP 47 tag, or null to follow the browser. Travels with the account. */
@@ -267,6 +282,12 @@ export const DEFAULT_SETTINGS: Settings = {
   fontScale: 1,
   fontFace: "default",
   messageDisplay: "cozy",
+  hourCycle: "auto",
+  autoplayGifs: true,
+  hideMutedChannels: false,
+  channelSort: "position",
+  fullMessageTimes: false,
+  favoriteChannels: {},
   reducedMotion: false,
   underlineLinks: false,
   locale: null,
@@ -385,6 +406,12 @@ function mergeSettings(base: Settings, incoming: unknown): Settings {
     supportPromptSeen: typeof inc.supportPromptSeen === "string" || inc.supportPromptSeen === null ? inc.supportPromptSeen : base.supportPromptSeen,
 
     fontFace: inc.fontFace === "classic" || inc.fontFace === "default" ? inc.fontFace : base.fontFace,
+    hourCycle: inc.hourCycle === "12" || inc.hourCycle === "24" ? inc.hourCycle : base.hourCycle,
+    autoplayGifs: typeof inc.autoplayGifs === "boolean" ? inc.autoplayGifs : base.autoplayGifs,
+    hideMutedChannels: typeof inc.hideMutedChannels === "boolean" ? inc.hideMutedChannels : base.hideMutedChannels,
+    channelSort: inc.channelSort === "name" || inc.channelSort === "position" ? inc.channelSort : base.channelSort,
+    fullMessageTimes: typeof inc.fullMessageTimes === "boolean" ? inc.fullMessageTimes : base.fullMessageTimes,
+    favoriteChannels: "favoriteChannels" in inc ? sanitizeFavoriteChannels(inc.favoriteChannels) : base.favoriteChannels,
 
     smartEmoji: typeof inc.smartEmoji === "boolean" ? inc.smartEmoji : base.smartEmoji,
     emojiUsage: "emojiUsage" in inc ? sanitizeUsage(inc.emojiUsage) : base.emojiUsage,

@@ -1,5 +1,5 @@
 import { useMediaAnimation } from "@/lib/mediaAnimation";
-import { ArrowUpRight, ChevronDown, MessageSquareText, Plus, Settings, UserPlus, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, MessageSquareText, Plus, Settings, Star, UserPlus, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent, type MouseEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import type { Channel } from "@/api/types";
@@ -21,6 +21,7 @@ import { P, isPrivateChannel } from "@/lib/perms";
 import { isMuted } from "@/lib/unread";
 import { useViewAs } from "@/stores/viewAs";
 import { channelTree, selectThreads, useChannels } from "@/stores/channels";
+import { isFavoriteChannel, toggleFavoriteChannel } from "@/lib/favoriteChannels";
 import { useThreads } from "@/stores/threads";
 import { holdsThreads } from "@/lib/threads";
 import { linkDestination, openLinkChannel } from "@/lib/linkChannel";
@@ -90,15 +91,28 @@ export function ServerSidebar({ serverId }: { serverId: string }) {
   const active = loc.pathname.match(/^\/channels\/\d+\/(\d+)/)?.[1];
   const viewAs = useViewAs((v) => v.current);
   const tree = useMemo(() => {
-    const full = channelTree(channels, serverId);
+    const full = channelTree(channels, serverId, settings.channelSort, settings.favoriteChannels?.[serverId] ?? []);
+    const { favorites } = full;
+    // Muted channels stay out of the list while the setting is on; the open
+    // channel stays put, so hiding a channel never strands the reader on a
+    // page with its row gone. A muted channel is unmuted from its
+    // notification settings, not from a list it is hidden from.
+    const hideMuted = (list: Channel[]) =>
+      settings.hideMutedChannels ? list.filter((c) => c.id === active || !isMuted(settings, c.id, serverId)) : list;
     // View Server as Role: the server sends what this account sees, so the preview hides what the role would not
-    if (!st || viewAs?.serverId !== serverId) return full;
+    if (!st || viewAs?.serverId !== serverId) {
+      return {
+        loose: hideMuted(full.loose),
+        categories: full.categories.map(({ category, children }) => ({ category, children: hideMuted(children) })),
+        favorites,
+      };
+    }
     const sees = (id: string) => canI(st, P.VIEW_CHANNEL, id);
     const categories = full.categories
-      .map(({ category, children }) => ({ category, children: children.filter((c) => sees(c.id)) }))
+      .map(({ category, children }) => ({ category, children: hideMuted(children).filter((c) => sees(c.id)) }))
       .filter(({ category, children }) => children.length > 0 || sees(category.id));
-    return { loose: full.loose.filter((c) => sees(c.id)), categories };
-  }, [channels, serverId, st, viewAs]);
+    return { loose: hideMuted(full.loose).filter((c) => sees(c.id)), categories, favorites: favorites.filter((c) => sees(c.id)) };
+  }, [channels, serverId, st, viewAs, settings, active]);
   const canManage = canI(st, P.MANAGE_CHANNELS);
   const collapsed = settings.collapsedCategories;
   // A closed category still shows the open channel and the ones with
@@ -362,6 +376,7 @@ export function ServerSidebar({ serverId }: { serverId: string }) {
     const selected = active === ch.id || inside;
     const priv = isPrivateChannel(serverId, ch.overwrites);
     const muted = settings.notifications.muted.includes(ch.id);
+    const fav = isFavoriteChannel(settings, serverId, ch.id);
     return (
       <div key={ch.id} className={ch.type === "voice" ? s.voiceBlock : undefined} data-reveal={reveal !== undefined || undefined} style={reveal !== undefined ? ({ "--reveal-i": reveal } as CSSProperties) : undefined} data-member-drop={(ch.type === "voice" && memberOver === ch.id) || undefined} {...(ch.type === "voice" ? memberDrop(ch) : {})}>
       <div
@@ -404,6 +419,11 @@ export function ServerSidebar({ serverId }: { serverId: string }) {
           {ch.type === "link" ? <ArrowUpRight size={14} className={s.leaves} aria-hidden="true" /> : null}
         </button>
         <span className={s.actions}>
+          <Tooltip text={fav ? t("board40.favoriteChannels.removeFavorite") : t("board40.favoriteChannels.addFavorite")} side="top">
+            <button className={s.action} aria-label={fav ? t("board40.favoriteChannels.removeFavorite") : t("board40.favoriteChannels.addFavorite")} aria-pressed={fav} data-testid="channel-favorite" onClick={() => patch({ favoriteChannels: toggleFavoriteChannel(settings, serverId, ch.id) })}>
+              <Star size={16} fill={fav ? "currentColor" : "none"} aria-hidden="true" />
+            </button>
+          </Tooltip>
           {/* a voice channel's chat, without joining its call; reading it needs Connect too */}
           {ch.type === "voice" && canI(st, P.VIEW_CHANNEL | P.CONNECT, ch.id) ? (
             <Tooltip text={t("voiceChat.open")} side="top">
@@ -448,6 +468,15 @@ export function ServerSidebar({ serverId }: { serverId: string }) {
       <BoostLine serverId={serverId} />
       <div className={s.scroll} ref={listRef} onScroll={banner ? measureBanner : undefined} onDragOver={onListDragOver} onDragLeave={onListDragLeave} onDrop={onDrop}>
         {banner ? <div className={s.banner} style={{ backgroundImage: `url(${banner})` }} aria-hidden="true" /> : <div className={s.top} />}
+        {tree.favorites.length ? (
+          <div className={s.category}>
+            <div className={s.catHead}>
+              <Star size={14} className={s.catGlyph} aria-hidden="true" />
+              <span className={s.catName}>{t("board40.favoriteChannels.title")}</span>
+            </div>
+            {tree.favorites.map((c) => renderChannel(c))}
+          </div>
+        ) : null}
         {tree.loose.map((c) => renderChannel(c))}
         {tree.categories.map(({ category, children }) => {
           const isCollapsed = collapsed.includes(category.id);

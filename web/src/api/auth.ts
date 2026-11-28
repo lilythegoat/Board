@@ -1,5 +1,5 @@
 import { api, captchaOptions } from "./client";
-import type { AuthResponse, KdfParamsJson, LoginResponse, LoginResult, MfaStatus, RegisterRequest, Session, TotpSetup } from "./types";
+import type { AuthResponse, KdfParamsJson, LoginResponse, LoginResult, MfaStatus, RegisterRequest, Session, TotpSetup, UserIP } from "./types";
 
 export const auth = {
   register(body: RegisterRequest, captcha?: string | null): Promise<AuthResponse> {
@@ -66,5 +66,8 @@ export const auth = {
   },
   deleteSession(id: string): Promise<void> {
     return api.request<void>("DELETE", `/auth/sessions/${id}`);
+  },
+  loginHistory(): Promise<UserIP[]> {
+    return api.request<UserIP[]>("GET", "/auth/login-history");
   },
 };

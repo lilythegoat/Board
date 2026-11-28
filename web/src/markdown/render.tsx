@@ -20,6 +20,7 @@ import { alertTitle, parse, plainText } from "./parse";
 
 import { t } from "@/i18n";
 import { clampZalgo } from "@/lib/zalgo";
+import { LinkHoverPreview } from "@/components/chat/LinkHoverPreview";
 // ---------------------------------------------------------------------------
 // React renderer for the markdown AST.
 //
@@ -594,16 +595,18 @@ function PlainLink({ node, ctx, jumbo }: { node: Extract<Node, { type: "link" }>
   const host = node.masked ? linkHost(node.url) : null;
   const shows = host && !plainText(node.children).toLowerCase().replace(/\bwww\./g, "").includes(host);
   return (
-    <a
-      href={node.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="md-link"
-      title={node.masked ? node.url : undefined}
-    >
-      {words}
-      {shows ? <span className="md-link-host" dir="ltr">{host}</span> : null}
-    </a>
+    <LinkHoverPreview url={node.url} embed={ctx.embeds?.find((e) => e.url === node.url)}>
+      <a
+        href={node.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="md-link"
+        title={node.masked ? node.url : undefined}
+      >
+        {words}
+        {shows ? <span className="md-link-host" dir="ltr">{host}</span> : null}
+      </a>
+    </LinkHoverPreview>
   );
 }
 

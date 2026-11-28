@@ -85,6 +85,9 @@ function ImageEmbed({ e }: { e: UnfurlResult }) {
   const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
   const dims = fitMedia(e.image_w ?? natural?.w, e.image_h ?? natural?.h);
   const name = e.type === "gif" ? t("chat.embeds.gif") : fileNameOf(e.url, t("server.emoji.image"));
+  // a GIF that is not playing itself yet: with autoplay off it waits for a tap
+  const autoplayGifs = useSettings((s) => s.settings.autoplayGifs !== false);
+  const [playGif, setPlayGif] = useState(false);
   // what "Download" saves it as; a GIF from the picker arrives through the proxy, whose address says nothing
   const fileName = e.type === "gif" ? "animation.gif" : fileNameOf(e.url, "image");
   if (src === null) return null;
@@ -99,6 +102,18 @@ function ImageEmbed({ e }: { e: UnfurlResult }) {
         <div className={c.imgPlaceholder}>
           <LoadFailed error="load" what="image" onRetry={retry} />
         </div>
+      </div>
+    );
+  }
+  if (e.type === "gif" && !autoplayGifs && !playGif) {
+    return (
+      <div className={[c.imgWrap, s.media].join(" ")} style={{ width: dims.width, aspectRatio: `${dims.width} / ${dims.height}` }}>
+        <button type="button" className={s.gifStill} onClick={() => setPlayGif(true)} aria-label={t("board40.gif.playGif")} data-testid="gif-play">
+          <Play size={28} aria-hidden="true" />
+          <span className={s.gifBadge}>GIF</span>
+          <span>{t("board40.gif.tapToPlay")}</span>
+        </button>
+        <FavoriteButton url={original} {...(e.image_w ? { w: e.image_w } : {})} {...(e.image_h ? { h: e.image_h } : {})} />
       </div>
     );
   }

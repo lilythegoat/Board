@@ -94,6 +94,7 @@ func (s *Server) authRoutes(mux *http.ServeMux) {
 	mux.Handle("POST /api/v1/auth/recovery", s.authed(s.handleRecoveryReplace))
 	mux.Handle("POST /api/v1/auth/logout", s.authed(s.handleLogout))
 	mux.Handle("GET /api/v1/auth/sessions", s.authed(s.handleSessions))
+	mux.Handle("GET /api/v1/auth/login-history", s.authed(s.handleLoginHistory))
 	mux.Handle("DELETE /api/v1/auth/sessions/{id}", s.authed(s.handleSessionDelete))
 }
 

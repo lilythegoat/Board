@@ -13,6 +13,7 @@ import type { Channel } from "@/api/types";
 import { useReadStates } from "@/stores/readStates";
 import { canI, useServers } from "@/stores/servers";
 import { useSettings } from "@/stores/settings";
+import { isFavoriteChannel, toggleFavoriteChannel } from "@/lib/favoriteChannels";
 import { useUI, type ContextMenuItem } from "@/stores/ui";
 import { copyAndSay } from "@/lib/copyText";
 import { openInTabButton } from "./openMenu";
@@ -269,6 +270,19 @@ export const channelMenu = defineMenu<ChannelMenuCtx>("channel", [
     if (ch?.type !== "text") return null;
     const muted = useSettings.getState().settings.notifications.muted.includes(channelId);
     return { id: "mute", label: muted ? t("sidebar.serverMenu.unmuteChannel") : t("sidebar.serverMenu.muteChannel"), onSelect: () => toggleMuted(channelId) };
+  })],
+  [button("favoriteChannel", ({ channelId }) => {
+    const ch = serverChannel(channelId);
+    if (!ch || ch.type === "category") return null;
+    const fav = isFavoriteChannel(useSettings.getState().settings, ch.server_id, channelId);
+    return {
+      id: "favorite",
+      label: fav ? t("board40.favoriteChannels.removeFavorite") : t("board40.favoriteChannels.addFavorite"),
+      onSelect: () => {
+        const s = useSettings.getState();
+        s.patch({ favoriteChannels: toggleFavoriteChannel(s.settings, ch.server_id, channelId) });
+      },
+    };
   })],
   [button("moveChannel", ({ channelId }) => {
     const ch = serverChannel(channelId);
