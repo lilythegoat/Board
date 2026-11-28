@@ -1,7 +1,11 @@
 import { X } from "lucide-react";
+import { Button } from "@/components/common/Button";
 import { Toggle } from "@/components/common/Toggle";
 import { forget } from "@/lib/spell";
 import { stopTTS } from "@/lib/tts";
+import { toggleHiddenChannel } from "@/lib/hiddenChannels";
+import { useChannels } from "@/stores/channels";
+import { useServers } from "@/stores/servers";
 import { useSettings } from "@/stores/settings";
 import s from "./Settings.module.css";
 
@@ -90,6 +94,39 @@ export default function ChatPage() {
           </span>
         </label>
       ))}
+      <h3 className={s.h5} data-setting="hiddenChannels">{t("board40.hideChannel.hiddenTitle")}</h3>
+      <p className={s.hint}>{t("board40.hideChannel.hiddenHint")}</p>
+      <HiddenChannels />
     </>
+  );
+}
+
+/** The channels this account hid, each with a button to show it again. */
+function HiddenChannels() {
+  const hidden = useSettings((s) => s.settings.hiddenChannels);
+  const patch = useSettings((x) => x.patch);
+  const channels = useChannels((c) => c.byId);
+  const servers = useServers((x) => x.byId);
+  const rows: { serverId: string; channelId: string; serverName: string; channelName: string }[] = [];
+  for (const [serverId, ids] of Object.entries(hidden ?? {})) {
+    for (const id of ids) {
+      rows.push({
+        serverId,
+        channelId: id,
+        serverName: servers[serverId]?.server.name ?? t("board40.hideChannel.unknownServer"),
+        channelName: channels[id]?.name ?? t("board40.hideChannel.unknownChannel"),
+      });
+    }
+  }
+  if (rows.length === 0) return <p className={s.hint}>{t("board40.hideChannel.hiddenEmpty")}</p>;
+  return (
+    <div className={s.rows}>
+      {rows.map((r) => (
+        <div key={r.channelId} className={s.row}>
+          <span>{r.serverName} — #{r.channelName}</span>
+          <Button size="sm" variant="secondary" onClick={() => patch({ hiddenChannels: toggleHiddenChannel(useSettings.getState().settings, r.serverId, r.channelId) })}>{t("board40.hideChannel.show")}</Button>
+        </div>
+      ))}
+    </div>
   );
 }

@@ -13,6 +13,7 @@ import { sanitizeUsage, type EmojiUsage } from "@/lib/emojiUsage";
 import { DEFAULT_SOUNDS, sanitizeSounds, type SoundSettings } from "@/lib/soundPacks";
 import { sanitizeKeybinds, sanitizePluginKeybinds, type Keybinds, type PluginKeybinds } from "@/lib/keybinds";
 import { sanitizeFavoriteChannels } from "@/lib/favoriteChannels";
+import { sanitizeHiddenChannels } from "@/lib/hiddenChannels";
 
 /** A classic theme, "system", or the id of a gallery preset or a custom theme (lib/look). */
 export type Theme = "dark" | "light" | "ash" | "onyx" | "system" | (string & {});
@@ -132,6 +133,8 @@ export interface Settings {
   fullMessageTimes: boolean;
   /** Channels starred per server, by server id, in the order they were starred (lib/favoriteChannels). */
   favoriteChannels: Record<string, string[]>;
+  /** Channels hidden from their server's list, by server id (lib/hiddenChannels). */
+  hiddenChannels: Record<string, string[]>;
   reducedMotion: boolean;
   underlineLinks: boolean;
   /** BCP 47 tag, or null to follow the browser. Travels with the account. */
@@ -288,6 +291,7 @@ export const DEFAULT_SETTINGS: Settings = {
   channelSort: "position",
   fullMessageTimes: false,
   favoriteChannels: {},
+  hiddenChannels: {},
   reducedMotion: false,
   underlineLinks: false,
   locale: null,
@@ -412,6 +416,7 @@ function mergeSettings(base: Settings, incoming: unknown): Settings {
     channelSort: inc.channelSort === "name" || inc.channelSort === "position" ? inc.channelSort : base.channelSort,
     fullMessageTimes: typeof inc.fullMessageTimes === "boolean" ? inc.fullMessageTimes : base.fullMessageTimes,
     favoriteChannels: "favoriteChannels" in inc ? sanitizeFavoriteChannels(inc.favoriteChannels) : base.favoriteChannels,
+    hiddenChannels: "hiddenChannels" in inc ? sanitizeHiddenChannels(inc.hiddenChannels) : base.hiddenChannels,
 
     smartEmoji: typeof inc.smartEmoji === "boolean" ? inc.smartEmoji : base.smartEmoji,
     emojiUsage: "emojiUsage" in inc ? sanitizeUsage(inc.emojiUsage) : base.emojiUsage,

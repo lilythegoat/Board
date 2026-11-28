@@ -22,6 +22,7 @@ import { isMuted } from "@/lib/unread";
 import { useViewAs } from "@/stores/viewAs";
 import { channelTree, selectThreads, useChannels } from "@/stores/channels";
 import { isFavoriteChannel, toggleFavoriteChannel } from "@/lib/favoriteChannels";
+import { isHiddenChannel } from "@/lib/hiddenChannels";
 import { useThreads } from "@/stores/threads";
 import { holdsThreads } from "@/lib/threads";
 import { linkDestination, openLinkChannel } from "@/lib/linkChannel";
@@ -99,19 +100,24 @@ export function ServerSidebar({ serverId }: { serverId: string }) {
     // notification settings, not from a list it is hidden from.
     const hideMuted = (list: Channel[]) =>
       settings.hideMutedChannels ? list.filter((c) => c.id === active || !isMuted(settings, c.id, serverId)) : list;
+    // Hidden channels stay out the same way, chosen one by one in the
+    // channel's menu; the open one stays put, and Settings → Chat lists
+    // them to show again.
+    const hideHidden = (list: Channel[]) =>
+      list.filter((c) => c.id === active || !isHiddenChannel(settings, serverId, c.id));
     // View Server as Role: the server sends what this account sees, so the preview hides what the role would not
     if (!st || viewAs?.serverId !== serverId) {
       return {
-        loose: hideMuted(full.loose),
-        categories: full.categories.map(({ category, children }) => ({ category, children: hideMuted(children) })),
-        favorites,
+        loose: hideHidden(hideMuted(full.loose)),
+        categories: full.categories.map(({ category, children }) => ({ category, children: hideHidden(hideMuted(children)) })),
+        favorites: hideHidden(favorites),
       };
     }
     const sees = (id: string) => canI(st, P.VIEW_CHANNEL, id);
     const categories = full.categories
-      .map(({ category, children }) => ({ category, children: hideMuted(children).filter((c) => sees(c.id)) }))
+      .map(({ category, children }) => ({ category, children: hideHidden(hideMuted(children)).filter((c) => sees(c.id)) }))
       .filter(({ category, children }) => children.length > 0 || sees(category.id));
-    return { loose: hideMuted(full.loose).filter((c) => sees(c.id)), categories, favorites: favorites.filter((c) => sees(c.id)) };
+    return { loose: hideHidden(hideMuted(full.loose)).filter((c) => sees(c.id)), categories, favorites: hideHidden(favorites).filter((c) => sees(c.id)) };
   }, [channels, serverId, st, viewAs, settings, active]);
   const canManage = canI(st, P.MANAGE_CHANNELS);
   const collapsed = settings.collapsedCategories;

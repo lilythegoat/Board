@@ -41,6 +41,12 @@ export const RELEASES: Release[] = [
       { icon: Mic, title: "whatsNew.r20261204.echoTitle", body: "whatsNew.r20261204.echoBody" },
       { icon: TvMinimalPlay, title: "whatsNew.r20261204.watchTitle", body: "whatsNew.r20261204.watchBody" },
       { icon: Smile, title: "whatsNew.r20261204.reactionsTitle", body: "whatsNew.r20261204.reactionsBody" },
+      { icon: Search, title: "whatsNew.r20261204.jumpDateTitle", body: "whatsNew.r20261204.jumpDateBody" },
+      { icon: ImagePlus, title: "whatsNew.r20261204.captionsTitle", body: "whatsNew.r20261204.captionsBody" },
+      { icon: Gift, title: "whatsNew.r20261204.rainTitle", body: "whatsNew.r20261204.rainBody" },
+      { icon: Sparkles, title: "whatsNew.r20261204.birthdayTitle", body: "whatsNew.r20261204.birthdayBody" },
+      { icon: KeyRound, title: "whatsNew.r20261204.loginHistoryTitle", body: "whatsNew.r20261204.loginHistoryBody" },
+      { icon: Star, title: "whatsNew.r20261204.favChannelsTitle", body: "whatsNew.r20261204.favChannelsBody" },
     ],
   },
   {
