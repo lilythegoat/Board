@@ -51,6 +51,8 @@ export interface Staged {
   file: File;
   name: string;
   spoiler: boolean;
+  /** Words under the picture in the chat, for images. */
+  caption?: string;
   preview: string | null;
   progress: number;
   error: string | null;
@@ -357,6 +359,7 @@ export async function uploadStaged(to: UploadPlace, st: Staged, onProgress: (p: 
   }
   if (copy) meta.preview = copy.meta;
   if (st.spoiler) meta.spoiler = true;
+  if (st.file.type.startsWith("image/") && st.caption?.trim()) meta.caption = st.caption.trim().slice(0, MESSAGE_LIMITS.caption);
   if (st.voice) {
     meta.voice = true;
     meta.duration = st.voice.duration;

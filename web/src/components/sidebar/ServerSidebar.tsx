@@ -7,6 +7,7 @@ import { ApiError } from "@/api/client";
 import { servers as serversApi, type ChannelPositionPatch } from "@/api/servers";
 import { bannerUrl } from "@/api/users";
 import { ChannelGlyph } from "@/components/common/ChannelGlyph";
+import { DraftMark } from "./DraftPreview";
 import { CallTimer } from "@/components/voice/CallTimer";
 import { VoiceParticipants } from "@/components/voice/VoiceParticipants";
 import { moveMember, moveTargets } from "@/components/voice/voiceModeration";
@@ -393,6 +394,7 @@ export function ServerSidebar({ serverId }: { serverId: string }) {
         >
           <span className={s.icon}><ChannelGlyph channel={ch} size={20} locked={priv && ch.type !== "voice"} /></span>
           <span className={s.name}>{ch.name}</span>
+          <DraftMark channelId={ch.id} />
           <ChannelTyping channelId={ch.id} serverId={serverId} />
           {/* The dot and the count sit outside the button, so the button said
               nothing about either; they are said as part of its name now. */}

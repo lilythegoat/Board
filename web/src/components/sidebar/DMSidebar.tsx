@@ -33,6 +33,7 @@ import { useSettings } from "@/stores/settings";
 import { modKeys } from "@/lib/textMenu";
 import { textWidth } from "@/lib/fitText";
 import { closeDM, dmMenu } from "./dmMenu";
+import { DraftPreview } from "./DraftPreview";
 import { dmBulk } from "./dmBulk";
 import { changeDMList, closeNexa, dmGroupMenu, dmListMenu, groupName, nexaListed, nexaMenu } from "./dmArrange";
 import { menuPoint } from "./ServerSidebar";
@@ -484,7 +485,7 @@ export function DMSidebar() {
                 {tagOf ? <BotTag userId={tagOf} /> : null}
                 {tagOf ? <UserTag userId={tagOf} size="sm" /> : null}
               </span>
-              {sub}
+              <DraftPreview channelId={ch.id} fallback={sub} />
             </span>
             {/* the count is said with the conversation's name, the button being what a screen reader lands on */}
             {count > 0 ? <span className="visually-hidden">{`, ${count > 99 ? t("rail.rail.moreThan99Unread") : t("rail.rail.unreadMessagesCount", { count })}`}</span> : null}

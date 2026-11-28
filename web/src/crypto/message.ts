@@ -52,6 +52,8 @@ export interface AttachmentMeta {
   /** base64 of the per-file AES key. */
   key: string;
   spoiler?: boolean;
+  /** Words under the picture, written by whoever sent it. */
+  caption?: string;
   duration?: number;
   /** A big picture's small copy, shown in the chat until the picture is opened. */
   preview?: AttachmentPreview;
@@ -191,7 +193,7 @@ const WAVE = /^[A-Za-z0-9+/]{1,128}={0,2}$/;
 /** A file as something another person wrote into a message or a note: held to what a file can be. */
 export function sanitizeAttachment(x: unknown): AttachmentMeta | null {
   if (!isObj(x)) return null;
-  const { blob_id, name, type, key, size, w, h, duration, spoiler } = x;
+  const { blob_id, name, type, key, size, w, h, duration, spoiler, caption } = x;
   if (typeof blob_id !== "string" || !/^[0-9]{1,20}$/.test(blob_id) || typeof name !== "string" || typeof type !== "string" || typeof key !== "string") return null;
   if (typeof size !== "number" || !Number.isSafeInteger(size) || size < 0) return null;
   const a: AttachmentMeta = { blob_id, name, type, size, key };
@@ -199,6 +201,7 @@ export function sanitizeAttachment(x: unknown): AttachmentMeta | null {
   if (isNum(h)) a.h = h;
   if (isNum(duration)) a.duration = duration;
   if (typeof spoiler === "boolean") a.spoiler = spoiler;
+  if (typeof caption === "string" && caption) a.caption = cap(caption, MESSAGE_LIMITS.caption);
   const preview = type.startsWith("image/") ? sanitizePreview(x["preview"]) : undefined;
   if (preview) a.preview = preview;
   if (type.startsWith("audio/")) {
@@ -443,7 +446,7 @@ function sanitizePoll(x: unknown): PollPayload | undefined {
  * at all (Android data/MessageLimits keeps the same numbers). Mentions and
  * custom emoji count as two characters each, never more than they took to type.
  */
-export const MESSAGE_LIMITS = { text: 4000, files: 10, fileName: 255, fileType: 255, fileKey: 64, embeds: 5, embedTitle: 256, embedText: 2048, address: 8192, stickerName: 30 } as const;
+export const MESSAGE_LIMITS = { text: 4000, files: 10, fileName: 255, fileType: 255, fileKey: 64, embeds: 5, embedTitle: 256, embedText: 2048, address: 8192, stickerName: 30, caption: 500 } as const;
 
 const TOKENS = /<(?:a?:[A-Za-z0-9_]{1,32}:|@&?|#)\d{1,20}>/g;
 
@@ -465,6 +468,7 @@ export function brokenLimit(p: Obj): string | null {
     for (const a of att) {
       if (!isObj(a) || sanitizeAttachment(a) === null) return "file";
       if (runes(String(a["name"])) > L.fileName || String(a["type"]).length > L.fileType || String(a["key"]).length > L.fileKey) return "file";
+      if (typeof a["caption"] === "string" && runes(a["caption"]) > L.caption) return "file";
     }
   }
   if ("embeds" in p) {

@@ -1052,6 +1052,16 @@ export function Composer({ channel }: { channel: Channel }) {
               </div>
               <div className={s.fname} title={f.name}>{f.name}</div>
               <div className={s.fsize}>{formatBytes(f.file.size)}</div>
+              {f.file.type.startsWith("image/") ? (
+                <input
+                  className={s.captionInput}
+                  value={f.caption ?? ""}
+                  maxLength={500}
+                  placeholder={tr_("board40.captions.captionPlaceholder")}
+                  aria-label={tr_("board40.captions.captionLabel", { name: f.name })}
+                  onChange={(e) => useUploads.getState().update(channel.id, [f.id], { caption: e.target.value })}
+                />
+              ) : null}
               <div className={s.cardBtns}>
                 <button className={s.cardBtn} data-on={f.spoiler} aria-pressed={f.spoiler} aria-label={tr_("composer.composer.spoilerNamed", { name: f.name })} title={tr_("composer.composer.spoiler")} onClick={() => useUploads.getState().update(channel.id, [f.id], { spoiler: !f.spoiler })}>{f.spoiler ? <EyeOff size={16} /> : <Eye size={16} />}</button>
                 <button className={[s.cardBtn, s.del].join(" ")} aria-label={tr_("composer.composer.removeNamed", { name: f.name })} title={tr_("composer.composer.remove")} onClick={() => { useUploads.getState().remove(channel.id, [f.id]); setNotice((n) => (n?.kind === "files" ? null : n)); }}><Trash2 size={16} /></button>

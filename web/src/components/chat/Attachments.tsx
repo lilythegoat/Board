@@ -286,6 +286,9 @@ function ImageAttachment({ att, onOpen, tile, fill }: { att: AttachmentMeta; onO
           <span>{tr_("composer.composer.spoiler")}</span>
         </button>
       ) : null}
+      {att.caption && revealed ? (
+        <div className={s.imgCaption} dir="auto">{att.caption}</div>
+      ) : null}
     </div>
   );
 }

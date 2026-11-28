@@ -1,6 +1,6 @@
 import { useMemberLook } from "@/lib/useMemberLook";
 import { nameClass, nameStyle } from "@/lib/roleLook";
-import { AtSign, BellPlus, ChevronLeft, MessageCircle, MessageSquareText, MoreVertical, Phone, Pin, Search, UserPlus, UserRound, Users, Video, X } from "lucide-react";
+import { ArrowDownToLine, AtSign, BellPlus, ChevronLeft, MessageCircle, MessageSquareText, MoreVertical, Phone, Pin, Search, UserPlus, UserRound, Users, Video, X } from "lucide-react";
 import { ThreadsPanel } from "@/components/threads/ThreadsPanel";
 import { ThreadActions, ThreadParentLink, ThreadStateBar, useThreadMenu } from "@/components/threads/ThreadBar";
 import { isThread } from "@/stores/threads";
@@ -38,6 +38,8 @@ import { VoiceView } from "@/components/voice/VoiceView";
 import { useVoice } from "@/stores/voice";
 import { useSelection } from "@/stores/selection";
 import { useMessages } from "@/stores/messages";
+import { isUnread, useReadStates } from "@/stores/readStates";
+import { jumpToFirstUnread } from "@/lib/firstUnread";
 import { joinVoice, toggleCamera } from "@/voice/session";
 import { MessageList } from "./MessageList";
 import { SubchatPanel } from "./SubchatPanel";
@@ -52,6 +54,7 @@ import { MutedBar } from "@/components/nexa/NexaNotices";
 import { useMute } from "@/stores/nexa";
 import { ReportBugButton } from "@/components/bugs/ReportBugButton";
 import { chatMoreMenu } from "./chatMoreMenu";
+import { JumpToDate } from "./JumpToDate";
 import s from "./Chat.module.css";
 import { SnowFall } from "./SnowFall";
 
@@ -99,6 +102,8 @@ export function ChatView({ channel }: { channel: Channel }) {
   const [subchats, setSubchats] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const readState = useReadStates((r) => r.byChannel[channel.id]);
+  const hasUnread = isUnread(readState, channel.last_message_id);
   // the header's search box works the panel's filter suggestions with the keyboard
   const searchKeys = useRef<((e: React.KeyboardEvent<HTMLInputElement>) => boolean) | null>(null);
   const [suggestActive, setSuggestActive] = useState<string | undefined>(undefined);
@@ -374,6 +379,12 @@ export function ChatView({ channel }: { channel: Channel }) {
         {!mobile ? (
           <Tooltip text={tr_("chat.chat.pinnedMessages")} side="bottom">
             <button className={s.hBtn} data-on={pins} aria-label={tr_("chat.chat.pinnedMessages")} onClick={() => setPins((v) => !v)} data-pop-toggle="pins"><Pin size={22} /></button>
+          </Tooltip>
+        ) : null}
+        {!mobile ? <JumpToDate channel={channel} /> : null}
+        {!mobile && hasUnread ? (
+          <Tooltip text={tr_("board40.unread.jumpToFirstUnread")} side="bottom">
+            <button className={s.hBtn} aria-label={tr_("board40.unread.jumpToFirstUnread")} onClick={() => jumpToFirstUnread(channel.id)} data-testid="jump-first-unread"><ArrowDownToLine size={22} /></button>
           </Tooltip>
         ) : null}
         {!mobile && isServer ? (

@@ -8485,5 +8485,18 @@
   "widgets.type.reading": "Reading Now",
   "widgets.type.screen": "Favourite Shows & Films",
   "widgets.type.stickers": "Sticker Showcase",
-  "widgets.type.watching": "Watching Now"
+  "widgets.type.watching": "Watching Now",
+  "board40.captions.captionLabel": "Caption for {name}",
+  "board40.captions.captionPlaceholder": "Add a caption…",
+  "board40.drafts.draft": "Draft",
+  "board40.jumpToDate.jump": "Jump",
+  "board40.jumpToDate.jumpToDate": "Jump to date",
+  "board40.jumpToDate.noneOnOrAfter": "Nothing was sent on or after that day.",
+  "board40.jumpToDate.pickADay": "Pick a day to jump to",
+  "board40.quote.copyAsQuote": "Copy as quote",
+  "board40.quote.quoteCopied": "Quote copied",
+  "board40.unread.jumpToFirstUnread": "Jump to first unread",
+  "composer.commands.8ball": "Ask the Magic 8-ball a question",
+  "composer.commands.flip": "Flip a coin",
+  "composer.commands.roll": "Roll dice, like /roll 2d6"
 }

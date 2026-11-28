@@ -10,6 +10,7 @@ import { copyText } from "@/lib/clipboard";
 import { compareIds } from "@/lib/ids";
 import { copyImage, saveImage, type ImageTarget } from "@/lib/imageActions";
 import { formatExact } from "@/lib/time";
+import { formatQuote } from "@/lib/copyQuote";
 import { useAuth } from "@/stores/auth";
 import { useChannels } from "@/stores/channels";
 import { useMessages, type DecryptedMessage } from "@/stores/messages";
@@ -21,7 +22,7 @@ import { about, button, defineMenu, type MenuButton } from "@/lib/contextMenus/r
 import { useReminders } from "@/stores/reminders";
 import { messageAppsItem } from "./apps/appMenus";
 import { canI, P, useServers } from "@/stores/servers";
-import { useUsers } from "@/stores/users";
+import { displayName, useUsers } from "@/stores/users";
 import { mentionsMe } from "@/lib/mentionsMe";
 import { canStartThread } from "@/lib/threads";
 import { isThread } from "@/stores/threads";
@@ -168,6 +169,20 @@ export const messageMenu = defineMenu<MessageMenuCtx>("message", [
       label: t("chat.messageMenu.copyText"),
       disabled: !(msg.payload?.t || msg.payload?.fwd?.comment),
       onSelect: () => void copyText(humanizeMentions([msg.payload?.fwd?.comment, msg.payload?.t].filter(Boolean).join("\n"), useUsers.getState().byId, knownNames()), t("clipboard.textCopied")),
+    })),
+    button("copyMessageQuote", ({ msg }) => ({
+      id: "copy-quote",
+      label: t("board40.quote.copyAsQuote"),
+      disabled: !(msg.payload?.t || msg.payload?.fwd?.comment),
+      onSelect: () =>
+        void copyText(
+          formatQuote(
+            humanizeMentions([msg.payload?.fwd?.comment, msg.payload?.t].filter(Boolean).join("\n"), useUsers.getState().byId, knownNames()),
+            displayName(useUsers.getState().byId[msg.author_id]),
+            formatExact(msg.created_at),
+          ),
+          t("board40.quote.quoteCopied"),
+        ),
     })),
     button("pinMessage", ({ msg }) => {
       if (!canPin(msg)) return null;

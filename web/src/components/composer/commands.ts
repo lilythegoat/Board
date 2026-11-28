@@ -1,5 +1,7 @@
 import { t } from "@/i18n";
 
+import { eightBall, flipCoin, rollDice } from "./funCommands";
+
 const KAOMOJI: Record<string, string> = {
   // markdown eats one backslash as an escape and would read the arm's _ as emphasis, so both are escaped
   shrug: "¯\\\\\\_(ツ)_/¯",
@@ -19,7 +21,7 @@ export interface PluginCommand {
   run: (args: string, channelId: string) => Promise<string | null>;
 }
 const pluginCommands = new Map<string, PluginCommand>();
-const BUILT_IN = new Set(["shrug", "tableflip", "unflip", "lenny", "me", "spoiler", "boardai"]);
+const BUILT_IN = new Set(["shrug", "tableflip", "unflip", "lenny", "me", "spoiler", "boardai", "roll", "flip", "8ball"]);
 
 /** Adds a plugin's command; false when the name is taken. */
 export function registerPluginCommand(c: PluginCommand): boolean {
@@ -58,6 +60,9 @@ export function commands() {
   { name: "me", desc: t("composer.commands.displaysTextWithEmphasis") },
   { name: "spoiler", desc: t("composer.commands.marksYourMessageAsASpoiler") },
   { name: "boardai", desc: t("composer.commands.askBoardAi") },
+  { name: "roll", desc: t("composer.commands.roll") },
+  { name: "flip", desc: t("composer.commands.flip") },
+  { name: "8ball", desc: t("composer.commands.8ball") },
   ...[...pluginCommands.values()].map((c) => ({ name: c.name, desc: c.desc })),
 ];
 }
@@ -68,7 +73,7 @@ export function commands() {
  * - `text`: not a command at all (a path like /usr/bin, or no slash), sent as typed;
  * - `command`: one of the app's commands, and what it becomes;
  * - `unknown`: looks like a command the app does not have (/ban alice);
- * - `empty`: /me or /spoiler with nothing after it.
+ * - `empty`: /me, /spoiler or /8ball with nothing after it.
  *
  * The last two used to be published as they were typed, so "/ban someone"
  * landed in the channel for everyone to read.
@@ -87,6 +92,16 @@ export function runCommand(text: string): CommandResult {
   if (cmd === "spoiler") return rest ? { kind: "command", text: `||${rest}||` } : { kind: "empty", name: cmd };
   // Board AI answers from its own knowledge base; it never sends as a message
   if (cmd === "boardai") return rest ? { kind: "boardai", question: rest } : { kind: "empty", name: cmd };
+  // /roll, /flip and /8ball are the fun ones, answered here on this device:
+  // chat payloads are end-to-end encrypted, so the server never sees the
+  // command text, and every other fun command already works this way.
+  // See ./funCommands for the rolling itself.
+  if (cmd === "roll") {
+    const rolled = rollDice(rest);
+    return rolled ? { kind: "command", text: rolled } : { kind: "unknown", name: m[1]! };
+  }
+  if (cmd === "flip") return { kind: "command", text: flipCoin() };
+  if (cmd === "8ball") return rest ? { kind: "command", text: eightBall() } : { kind: "empty", name: cmd };
   const fromPlugin = pluginCommands.get(cmd);
   if (fromPlugin) return { kind: "plugin", name: cmd, run: (channelId) => fromPlugin.run(rest, channelId) };
   return { kind: "unknown", name: m[1]! };

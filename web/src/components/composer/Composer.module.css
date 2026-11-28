@@ -193,3 +193,19 @@
 
 .slotName { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .slotGrow { min-width: 0; }
+
+.captionInput {
+  width: 100%;
+  margin-top: 6px;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.captionInput::placeholder {
+  color: var(--text-muted);
+}
