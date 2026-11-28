@@ -102,6 +102,12 @@ func (s *Server) voiceRoutes(mux *http.ServeMux) {
 	mux.Handle("POST /api/v1/channels/{id}/call/decline", s.authed(s.handleCallDecline))
 	mux.Handle("PUT /api/v1/channels/{id}/messages/{mid}/call", s.authed(s.handleCallSummary))
 	mux.Handle("PATCH /api/v1/servers/{id}/members/{uid}/voice", s.authed(s.handleVoiceModerate))
+	mux.Handle("POST /api/v1/channels/{id}/voice/soundboard", s.callAuthed(s.handleVoiceSoundboard))
+	mux.Handle("POST /api/v1/channels/{id}/voice/reaction", s.callAuthed(s.handleVoiceReaction))
+	mux.Handle("GET /api/v1/channels/{id}/watch", s.callAuthed(s.handleWatchGet))
+	mux.Handle("POST /api/v1/channels/{id}/watch", s.callAuthed(s.handleWatchAdd))
+	mux.Handle("POST /api/v1/channels/{id}/watch/play", s.callAuthed(s.handleWatchPlay))
+	mux.Handle("DELETE /api/v1/channels/{id}/watch/{videoId}", s.callAuthed(s.handleWatchRemove))
 	s.sfuRoutes(mux)
 }
 

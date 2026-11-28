@@ -31,7 +31,12 @@ import { audioContext, resumeAudio } from "./media";
 import type { SharePlan } from "./shareQuality";
 import { canReceiveH264 } from "./videoCap";
 import { allowsVoiceActivity, mayBePriority, mayStream, pushToTalkOn } from "./callPerms";
+import { installAfk, setAfkActive } from "./afk";
+import { isSoundboardSound, soundboardLabel } from "./soundboard";
+import { isCallReaction } from "./callReactions";
 import { useServers } from "@/stores/servers";
+import { useCallFx } from "@/stores/callFx";
+import { useWatchTogether } from "@/stores/watchTogether";
 
 import { t as tr_ } from "@/i18n";
 
@@ -508,6 +513,24 @@ export function handleVoiceEvent(e: GatewayEvent): void {
     case "voice_resumed":
       engine?.onResumed(e);
       return;
+    case "voice_soundboard": {
+      // the server leaves the sender out of the broadcast, and this device
+      // plays its own sound once the POST answers; an event naming it anyway
+      // (an older server) is not played twice
+      if (e.d.channel_id !== inVoice() || e.d.user_id === myId || !isSoundboardSound(e.d.sound)) return;
+      void playSound(e.d.sound);
+      useCallFx.getState().push({ userId: e.d.user_id, kind: "sound", label: soundboardLabel(e.d.sound) });
+      return;
+    }
+    case "voice_reaction": {
+      if (e.d.channel_id !== inVoice() || e.d.user_id === myId || !isCallReaction(e.d.emoji)) return;
+      useCallFx.getState().push({ userId: e.d.user_id, kind: "reaction", label: e.d.emoji });
+      return;
+    }
+    case "watch_queue": {
+      useWatchTogether.getState().applyEvent(e.d.channel_id, { queue: e.d.queue, current: e.d.current });
+      return;
+    }
     case "voice_error": {
       if (SIGNAL_ERRORS.has(e.d.code)) {
         console.warn("voice: signal refused:", e.d.code);
@@ -736,9 +759,15 @@ export function installVoice(): void {
     listening = want;
     if (want) navigator.mediaDevices?.addEventListener?.("devicechange", onDevices);
     else navigator.mediaDevices?.removeEventListener?.("devicechange", onDevices);
+    setAfkActive(want);
   };
   listen(useVoice.getState());
   useVoice.subscribe(listen);
+  // Away timeout (voice/afk.ts): no voice and no input for the chosen minutes leaves the call on its own.
+  installAfk(() => {
+    useUI.getState().toast(tr_("board40.afk.left"), "info");
+    void leaveVoice();
+  });
   // a channel that disappears takes its call with it
   useChannels.subscribe((st, prev) => {
     const ch = inVoice();

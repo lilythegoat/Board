@@ -12,8 +12,10 @@ import { keepsChannelsApart } from "@/voice/channels";
 import { noiseModeHint, noiseModeLabel, noiseModePatch } from "@/voice/noiseMode";
 import { canChooseOutput } from "@/voice/output";
 import { noKeyToHold } from "@/voice/session";
+import { AFK_TIMEOUTS } from "@/voice/afk";
 import st from "./Settings.module.css";
 import v from "@/components/voice/Voice.module.css";
+import { EchoTest } from "./EchoTest";
 
 import { t as tr_ } from "@/i18n";
 /** User settings → Voice & Video. */
@@ -289,6 +291,7 @@ export default function VoicePage() {
           </div>
         </Field>
       </div>
+      <EchoTest />
       {/* Headings and radio cards sat in the form's 20px-gap column, so each
           heading floated 28px above what it named and the two cards stood
           28px apart; everywhere else they are 8px. */}
@@ -331,6 +334,17 @@ export default function VoicePage() {
             </button>
           </Field>
         ) : null}
+      </div>
+      <h3 data-setting="afkTimeout" className={st.h5}>{tr_("board40.afk.title")}</h3>
+      <div className={st.form}>
+        <Field label={tr_("board40.afk.label")} hint={tr_("board40.afk.hint")}>
+          <Select value={String(settings.afkTimeoutMin ?? 0)} onChange={(e) => set({ afkTimeoutMin: Number(e.target.value) })} data-testid="afk-timeout">
+            <option value="0">{tr_("board40.afk.off")}</option>
+            {AFK_TIMEOUTS.filter((m) => m > 0).map((m) => (
+              <option key={m} value={String(m)}>{tr_("board40.afk.minutes", { n: m })}</option>
+            ))}
+          </Select>
+        </Field>
       </div>
       <h3 data-setting="voiceStereo" className={st.h5}>{tr_("voice.channels.title")}</h3>
       <Toggle checked={settings.voiceChannels === "stereo"} onChange={(on) => set({ voiceChannels: on ? "stereo" : "mono" })} label={tr_("voice.channels.stereo")} description={tr_("voice.channels.stereoHint")} />

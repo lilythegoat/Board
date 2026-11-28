@@ -73,6 +73,8 @@ export interface VoiceSettings {
   shareKeep: ShareKeep;
   /** Whether a screen share carries what the computer plays. */
   shareAudio: boolean;
+  /** Minutes with no voice and no input before this device leaves a call on its own; 0 never leaves. */
+  afkTimeoutMin: number;
 }
 
 /**
@@ -331,6 +333,7 @@ export const DEFAULT_SETTINGS: Settings = {
     shareBitrate: null,
     shareKeep: "sharp",
     shareAudio: true,
+    afkTimeoutMin: 0,
   },
   serverPositions: [],
   collapsedCategories: [],
@@ -555,6 +558,7 @@ function mergeVoice(base: VoiceSettings, incoming: Partial<VoiceSettings> | unde
   else if (voice.noiseSuppression === true && voice.noiseMode === "off") voice.noiseMode = "enhanced";
   voice.noiseSuppression = voice.noiseMode !== "off";
   if (!isVoiceChannels(voice.voiceChannels)) voice.voiceChannels = "mono";
+  if (typeof voice.afkTimeoutMin !== "number" || ![0, 5, 15, 30, 60].includes(voice.afkTimeoutMin)) voice.afkTimeoutMin = 0;
   return voice;
 }
 

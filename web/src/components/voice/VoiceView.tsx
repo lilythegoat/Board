@@ -15,7 +15,9 @@ import {
   MonitorUp,
   MonitorX,
   PictureInPicture2,
+  Smile,
   SwitchCamera,
+  TvMinimalPlay,
   Video,
   VideoOff,
   Volume2,
@@ -33,6 +35,10 @@ import { openDeviceMenu as openDeviceMenuAt } from "./deviceMenus";
 import { callTileMenu } from "./callMenus";
 import { CallTimer } from "./CallTimer";
 import { HangUp } from "./HangUp";
+import { CallFxBursts } from "./CallFxBursts";
+import { CallReactionBar } from "./CallReactionBar";
+import { SoundboardPanel } from "./SoundboardPanel";
+import { WatchTogetherPanel } from "./WatchTogetherPanel";
 import { Tooltip } from "@/components/common/Tooltip";
 import { useIsMobile, useMediaQuery } from "@/hooks/useIsMobile";
 import { useWakeLock } from "@/hooks/useWakeLock";
@@ -421,6 +427,8 @@ export function VoiceView({ channel, embedded = false, guest = false }: { channe
   // push to talk on a touch screen is a button to hold in the call
   const ptt = usePushToTalkOn() && pushToTalkButton();
   const [micNoteDismissed, setMicNoteDismissed] = useState(false);
+  // which call panel is open above the controls: soundboard, reactions or watch together
+  const [callPanel, setCallPanel] = useState<"soundboard" | "reactions" | "watch" | null>(null);
   const muted = useVoiceLocal((v) => v.muted);
   const deafened = useVoiceLocal((v) => v.deafened);
   // a moderator's mute and deafen hold whatever these buttons say, so the buttons say so
@@ -461,6 +469,9 @@ export function VoiceView({ channel, embedded = false, guest = false }: { channe
     [],
   );
   const connected = mine?.channel_id === channel.id;
+  useEffect(() => {
+    if (!connected) setCallPanel(null);
+  }, [connected]);
   const participants = useMemo(() => participantsOf(byChannel, channel.id), [byChannel, channel.id]);
 
   // A moderator moved this call to another voice channel of the server while
@@ -832,6 +843,7 @@ export function VoiceView({ channel, embedded = false, guest = false }: { channe
           {t.kind === "ringing" ? <span className={s.tileRinging}>{tr_("voice.voice.ringing")}</span> : null}
           {!t.me && peerState !== "connected" && t.kind !== "screen" ? <span className={s.tileState}>{peerState === "failed" || peerState === "disconnected" ? tr_("voice.voice.reconnecting") : tr_("voice.voice.connectingEllipsis")}</span> : null}
         </div>
+        <CallFxBursts userId={t.userId} />
         {place !== "strip" && (playing || (t.me && t.kind === "screen")) ? (
           <div className={s.tileBtns} onClick={(e) => e.stopPropagation()}>
             {t.me && t.kind === "screen" ? (
@@ -951,6 +963,9 @@ export function VoiceView({ channel, embedded = false, guest = false }: { channe
           <HoldToTalk />
         </div>
       ) : null}
+      {callPanel === "soundboard" ? <SoundboardPanel channelId={channel.id} onClose={() => setCallPanel(null)} /> : null}
+      {callPanel === "reactions" ? <CallReactionBar channelId={channel.id} onClose={() => setCallPanel(null)} /> : null}
+      {callPanel === "watch" ? <WatchTogetherPanel channelId={channel.id} onClose={() => setCallPanel(null)} /> : null}
       <div className={s.controls} style={rowStyle} data-ptt={ptt || undefined}>
         <div className={s.controlsSide}>
           {/* alone in a call between people there is no connection to measure yet, and "…" there never went away */}
@@ -973,6 +988,9 @@ export function VoiceView({ channel, embedded = false, guest = false }: { channe
           {canShareScreen ? (
             <ControlButton label={localScreen ? tr_("voice.voice.stopSharing") : tr_("voice.voice.shareYourScreen")} on={!!localScreen} onClick={() => (localScreen ? void toggleScreen() : openModal("shareScreen"))} testId="screen-share">{localScreen ? <MonitorX size={22} /> : <MonitorUp size={22} />}</ControlButton>
           ) : null}
+          <ControlButton label={tr_("board40.soundboard.title")} on={callPanel === "soundboard"} onClick={() => setCallPanel(callPanel === "soundboard" ? null : "soundboard")} testId="soundboard"><Volume2 size={22} /></ControlButton>
+          <ControlButton label={tr_("board40.reactions.title")} on={callPanel === "reactions"} onClick={() => setCallPanel(callPanel === "reactions" ? null : "reactions")} testId="call-reactions"><Smile size={22} /></ControlButton>
+          <ControlButton label={tr_("board40.watch.title")} on={callPanel === "watch"} onClick={() => setCallPanel(callPanel === "watch" ? null : "watch")} testId="watch-together"><TvMinimalPlay size={22} /></ControlButton>
           {/* a narrow call has no side columns, so what they hold joins the row */}
           {inviteInRow ? (
             <ControlButton label={tr_("voice.voice.inviteGuests")} onClick={() => openModal("guestLink", { channelId: channel.id })} testId="invite-guests-narrow"><Link2 size={22} /></ControlButton>

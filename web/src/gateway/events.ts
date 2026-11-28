@@ -31,6 +31,7 @@ import type {
 } from "@/api/types";
 import type { Announcement, CaseCounts, CaseMessage, MemberCase, ModLogEntry, ModUnread, NexaState, People, StaffCase } from "@/api/moderation";
 import type { BugCounts, BugMessage, MemberBug, StaffBug } from "@/api/bugs";
+import type { WatchQueueItem } from "@/api/watch";
 
 /** What a deleted message mentioned, which is what unread badges counted it by. */
 export interface MentionMeta {
@@ -84,6 +85,12 @@ export type GatewayEvent =
   | { t: "voice_error"; d: { code: string; message: string } }
   /** After a reconnect: whether the server kept this device's call for it, or it starts over. */
   | { t: "voice_resumed"; d: { channel_id: Snowflake; kept: boolean } }
+  /** Someone played a soundboard sound to everyone in the call. */
+  | { t: "voice_soundboard"; d: { channel_id: Snowflake; user_id: Snowflake; sound: string } }
+  /** Someone sent a call emoji reaction. */
+  | { t: "voice_reaction"; d: { channel_id: Snowflake; user_id: Snowflake; emoji: string } }
+  /** The watch-together queue in a call changed; the queue rides along so nobody has to fetch it. */
+  | { t: "watch_queue"; d: { channel_id: Snowflake; queue: WatchQueueItem[]; current: WatchQueueItem | null } }
   | { t: "call_ring"; d: { channel_id: Snowflake; from: Snowflake } }
   | { t: "call_end"; d: { channel_id: Snowflake; user_id?: Snowflake; reason: "declined" | "ended" | "answered" } }
   | { t: "key_grant"; d: KeyGrant }
