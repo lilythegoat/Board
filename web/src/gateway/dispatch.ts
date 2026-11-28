@@ -1,6 +1,7 @@
 import type { ReportReceipt, SafetyReport } from "@/api/reports";
 import { useMyReports } from "@/stores/myReports";
 import { useBilling } from "@/stores/billing";
+import { useCookieRain } from "@/stores/cookieRain";
 import type { GatewayEvent, MentionMeta } from "./events";
 import { useAuth } from "@/stores/auth";
 import { useChannels } from "@/stores/channels";
@@ -620,6 +621,12 @@ export async function applyEvent(e: GatewayEvent): Promise<void> {
     case "billing_update":
       // only a page that has read it reads it again
       if (useBilling.getState().billing) void useBilling.getState().load().catch(() => undefined);
+      return;
+    case "cookie_rain":
+      useCookieRain.getState().setDrop(e.d);
+      return;
+    case "cookie_rain_claimed":
+      useCookieRain.getState().claimed(e.d.drop_id, e.d.winner_id);
       return;
     case "relationship_add": {
       const before = useRelationships.getState().byUser[e.d.user.id]?.type;

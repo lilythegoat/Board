@@ -18,6 +18,7 @@ import { SaveBar } from "../SettingsLayer";
 import s from "../ServerSettings.module.css";
 
 import { t } from "@/i18n";
+import { ServerCookieGoal } from "@/components/cookies/ServerCookieGoal";
 import { isolate } from "../bidi";
 export default function ServerOverviewPage({ serverId }: { serverId: string }) {
   useMediaAnimation();
@@ -133,6 +134,7 @@ export default function ServerOverviewPage({ serverId }: { serverId: string }) {
         <Field as="div" label={t("server.serverOverview.serverDescription")} hint={t("server.serverOverview.shownOnInvitePagesSoPeople")}>
           <FormattedText value={description} onChange={setDescription} max={1000} placeholder={t("server.serverOverview.whatIsThisServerAbout")} title={t("server.serverOverview.serverDescription")} serverId={serverId} testId="server-description" />
         </Field>
+        <ServerCookieGoal serverId={serverId} />
         <Field label={t("server.serverOverview.systemMessagesChannel")} hint={t("server.serverOverview.joinMessagesArePostedHere")}>
           <Select value={system} onChange={(e) => setSystem(e.target.value)}>
             <option value="">{t("server.serverOverview.noSystemMessages")}</option>

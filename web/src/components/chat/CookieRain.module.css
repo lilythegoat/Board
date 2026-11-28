@@ -1,0 +1,45 @@
+/* a Cookie rain drop, floating above the messages in its channel */
+.rain {
+  background: linear-gradient(135deg, rgba(128, 0, 255, 0.22), rgba(128, 0, 255, 0.06));
+  border: 1px solid rgba(128, 0, 255, 0.45);
+  border-radius: 16px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 0 24px rgba(128, 0, 255, 0.25);
+}
+
+.emoji {
+  font-size: 24px;
+  flex: none;
+}
+
+.text {
+  font-weight: 700;
+  flex: 1;
+}
+
+.timer {
+  font-weight: 800;
+  color: #a855f7;
+  flex: none;
+}
+
+.claim {
+  background: #8000ff;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  flex: none;
+  box-shadow: 0 4px 20px rgba(128, 0, 255, 0.5);
+}
+
+.claim:hover {
+  filter: brightness(1.15);
+}

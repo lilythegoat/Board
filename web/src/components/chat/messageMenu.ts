@@ -29,6 +29,7 @@ import { isThread } from "@/stores/threads";
 import { canPublish, publish } from "./publish";
 
 import { t } from "@/i18n";
+import { tipMessage } from "./tipMessage";
 export interface MenuHooks {
   openReactionPicker: () => void;
 }
@@ -159,6 +160,11 @@ export const messageMenu = defineMenu<MessageMenuCtx>("message", [
   [
     button("editMessage", ({ msg }) => canEdit(msg) && { id: "edit", label: t("chat.messageItem.editMessage"), onSelect: () => useUI.getState().setEditing({ channelId: msg.channel_id, messageId: msg.id }) }),
     button("replyToMessage", ({ msg }) => ({ id: "reply", label: t("chat.messageItem.reply"), onSelect: () => useUI.getState().setReplyTo({ channelId: msg.channel_id, messageId: msg.id, ping: true }) })),
+    button("tipMessage", ({ msg }) => {
+      const me = useAuth.getState().me;
+      if (!me || msg.author_id === me.id || msg.type.startsWith("system_")) return null;
+      return { id: "tip", label: t("cookies.tip.menu"), onSelect: () => void tipMessage(msg) };
+    }),
     button("forwardMessage", ({ msg }) => canForward(msg) && { id: "forward", label: t("forward.menu"), onSelect: () => useUI.getState().openModal("forward", { msg }) }),
     button("createThreadFromMessage", ({ msg }) => canThread(msg) && { id: "thread", label: t("threads.create.title"), onSelect: () => useUI.getState().openModal("createThread", { channelId: msg.channel_id, messageId: msg.id }) }),
     button("publishMessage", ({ msg }) => canPublish(msg) && { id: "publish", label: t("follows.publish"), onSelect: () => void publish(msg) }),

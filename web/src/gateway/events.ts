@@ -1,5 +1,6 @@
 import type { ReportReceipt, SafetyReport } from "@/api/reports";
 import type { DiscordState } from "@/api/connections";
+import type { CookieRainDrop } from "@/api/board40";
 import type {
   AuditEntry,
   AutomodEvent,
@@ -71,6 +72,10 @@ export type GatewayEvent =
   | { t: "user_update"; d: PublicUser }
   /** This account's subscription or boosts changed (api/billing.go); read them again. */
   | { t: "billing_update"; d: Record<string, never> }
+  /** A Cookie rain drop appeared in a channel (api/board40_cookies.go). */
+  | { t: "cookie_rain"; d: CookieRainDrop }
+  /** A Cookie rain drop was claimed: every watching client clears it. */
+  | { t: "cookie_rain_claimed"; d: { drop_id: Snowflake; channel_id: Snowflake; winner_id: Snowflake; amount: number } }
   | { t: "relationship_add"; d: Relationship }
   | { t: "relationship_remove"; d: { user_id: Snowflake } }
   | { t: "read_state"; d: ReadState }

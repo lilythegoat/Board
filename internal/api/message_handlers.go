@@ -669,6 +669,7 @@ func (s *Server) handleMessageCreate(w http.ResponseWriter, r *http.Request) {
 		s.announcePost(ctx, ch, ch.LastMessageID == nil)
 	}
 	s.Bcast.EmitChannel(ch.ID, "message_create", full)
+	s.maybeSpawnCookieRain(ctx, ch.ID)
 	s.Bcast.KeysMaybeNeeded(env.Conv)
 	// the people a message in a private thread mentions are brought into it
 	if ch.Type == store.ChannelPrivateThread {

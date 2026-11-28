@@ -110,6 +110,9 @@ func (s *Store) AwardXP(ctx context.Context, uid ids.ID) (*LevelState, error) {
 				return err
 			}
 			st.Balance = balance + LevelUpBonus
+			if err := recordCookieTx(ctx, tx, uid, TxLevelUp, LevelUpBonus, 0, 0, ""); err != nil {
+				return err
+			}
 		}
 		return nil
 	})
@@ -161,6 +164,11 @@ func (s *Store) CheckinStreak(ctx context.Context, uid ids.ID) (*StreakState, er
 		}
 		st.Streak = streak
 		st.Bonus = bonus
+		if bonus > 0 {
+			if err := recordCookieTx(ctx, tx, uid, TxStreak, bonus, 0, 0, ""); err != nil {
+				return err
+			}
+		}
 		return nil
 	})
 	if err != nil {
@@ -255,6 +263,9 @@ func (s *Store) BuyShopItem(ctx context.Context, uid ids.ID, itemID int64) (bala
 			return err
 		}
 		balance = bal - price
+		if err := recordCookieTx(ctx, tx, uid, TxShop, -price, 0, itemID, name); err != nil {
+			return err
+		}
 		now := nowMs()
 		if kind == "badge" {
 			granted = "event:" + strconv.FormatInt(badgeID, 10)
@@ -419,6 +430,9 @@ func (s *Store) BoostServer(ctx context.Context, serverID, uid ids.ID) (count in
 			return ErrNotEnoughCookies
 		}
 		if _, err := tx.ExecContext(ctx, `UPDATE users SET cookies_balance = cookies_balance - ? WHERE id = ?`, ServerBoostCost, int64(uid)); err != nil {
+			return err
+		}
+		if err := recordCookieTx(ctx, tx, uid, TxBoost, -ServerBoostCost, 0, int64(serverID), ""); err != nil {
 			return err
 		}
 		if _, err := tx.ExecContext(ctx, `INSERT INTO server_boosts (id, server_id, user_id, cookies, created_at) VALUES (?,?,?,?,?)`, int64(ids.New()), int64(serverID), int64(uid), ServerBoostCost, nowMs()); err != nil {

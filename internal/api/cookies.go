@@ -35,6 +35,9 @@ func (s *Server) handleCookiesDaily(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	WriteJSON(w, http.StatusOK, map[string]any{"balance": balance, "claimed": claimed})
+	if claimed {
+		_ = s.Store.RecordCookieTx(r.Context(), me.ID, store.TxDaily, store.CookiesDailyBonus, 0, 0, "")
+	}
 }
 
 // handleCookiesGive sends Cookies to another account. The owner holds
@@ -79,6 +82,7 @@ func (s *Server) handleCookiesGive(w http.ResponseWriter, r *http.Request) {
 			WriteError(w, err)
 			return
 		}
+		_ = s.Store.RecordCookieTx(r.Context(), req.UserID, store.TxReceive, req.Amount, me.ID, 0, "")
 		WriteJSON(w, http.StatusOK, map[string]any{"balance": mine.Balance, "recipient_balance": toBalance})
 		return
 	}
@@ -91,5 +95,7 @@ func (s *Server) handleCookiesGive(w http.ResponseWriter, r *http.Request) {
 		WriteError(w, err)
 		return
 	}
+	_ = s.Store.RecordCookieTx(r.Context(), me.ID, store.TxGive, -req.Amount, req.UserID, 0, "")
+	_ = s.Store.RecordCookieTx(r.Context(), req.UserID, store.TxReceive, req.Amount, me.ID, 0, "")
 	WriteJSON(w, http.StatusOK, map[string]any{"balance": fromBalance, "recipient_balance": toBalance})
 }

@@ -1,0 +1,52 @@
+/* the Cookie raffle card, in Cookies Place */
+.card {
+  background: linear-gradient(135deg, rgba(128, 0, 255, 0.18), rgba(128, 0, 255, 0.05));
+  border: 1px solid rgba(128, 0, 255, 0.4);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 0 24px rgba(128, 0, 255, 0.18);
+}
+
+.emoji {
+  font-size: 24px;
+  flex: none;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.pot {
+  display: block;
+  font-weight: 800;
+  font-size: 18px;
+}
+
+.sub {
+  display: block;
+  opacity: 0.85;
+  font-size: 13px;
+}
+
+.action {
+  background: #8000ff;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  flex: none;
+  box-shadow: 0 4px 20px rgba(128, 0, 255, 0.5);
+}
+
+.action:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

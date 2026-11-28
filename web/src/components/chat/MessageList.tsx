@@ -47,6 +47,7 @@ import { displayName } from "@/stores/users";
 import { ActiveRows, ActiveRowsProvider, rowIdOf } from "./activeRow";
 import { onReadyApplied, readyApplied } from "@/gateway/dispatch";
 import { useOpenTiming } from "@/lib/perfReports";
+import { CookieRain } from "./CookieRain";
 /** A run of messages from blocked people, folded into one row (open shows them under it). */
 type BlockedRow = { kind: "blocked"; key: string; ids: string[]; open: boolean };
 type Row =
@@ -1096,6 +1097,7 @@ export function MessageList({ channel }: { channel: Channel }) {
         }}
       >
         <div className={s.inner}>
+          <CookieRain channelId={channel.id} />
           {!hasOlder ? (
             intro
           ) : !loaded && !loading && failed > 0 ? (

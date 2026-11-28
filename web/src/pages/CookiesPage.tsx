@@ -5,6 +5,9 @@ import { useCookies } from "@/stores/cookies";
 import { useLevels } from "@/stores/levels";
 import { useUI } from "@/stores/ui";
 import s from "./CookiesPage.module.css";
+import { board40, type ShopDeal } from "@/api/board40";
+import { CookieHistory } from "@/components/cookies/CookieHistory";
+import { CookieRaffle } from "@/components/cookies/CookieRaffle";
 
 export default function CookiesPage() {
   const cookies = useCookies((c) => c.cookies);
@@ -13,6 +16,7 @@ export default function CookiesPage() {
   const toast = useUI((u) => u.toast);
   const [leaders, setLeaders] = useState<LeaderboardEntry[]>([]);
   const [shop, setShop] = useState<ShopItem[]>([]);
+  const [deal, setDeal] = useState<ShopDeal | null>(null);
 
   useEffect(() => {
     void useCookies.getState().load().catch(() => undefined);
@@ -28,6 +32,12 @@ export default function CookiesPage() {
       .shop()
       .then((r) => {
         if (alive) setShop(r.items);
+      })
+      .catch(() => undefined);
+    board40
+      .deal()
+      .then((r) => {
+        if (alive) setDeal(r);
       })
       .catch(() => undefined);
     return () => {
@@ -50,6 +60,19 @@ export default function CookiesPage() {
       await useCookies.getState().load();
       toast(t("cookies.shopBought", { name: item.name }), "success");
       void r;
+    } catch {
+      toast(t("cookies.shopFailed"), "error");
+    }
+  };
+
+  const buyDeal = async () => {
+    if (!deal) return;
+    try {
+      const r = await board40.buyDeal();
+      await useCookies.getState().load();
+      toast(t("cookies.shopBought", { name: deal.item.name }), "success");
+      void r;
+      setDeal(await board40.deal());
     } catch {
       toast(t("cookies.shopFailed"), "error");
     }
@@ -108,6 +131,17 @@ export default function CookiesPage() {
 
       <div className={s.section}>
         <h2 className={s.sectionTitle}>{t("cookies.spendTitle")}</h2>
+        {deal ? (
+          <div className={s.dailyCard}>
+            <span className={s.dailyEmoji}>🏷️</span>
+            <span className={s.dailyText}>
+              {t("cookies.deal.title")} · {deal.item.name} · {t("cookies.deal.off", { percent: deal.discount_percent })}
+            </span>
+            <button type="button" className={s.claim} disabled={cookies !== null && cookies.balance < deal.deal_price} onClick={() => void buyDeal()}>
+              🍪 {deal.deal_price}
+            </button>
+          </div>
+        ) : null}
         {shop.length === 0 ? (
           <>
             <div className={s.item}>
@@ -155,6 +189,16 @@ export default function CookiesPage() {
             </div>
           ))
         )}
+      </div>
+
+      <div className={s.section}>
+        <h2 className={s.sectionTitle}>{t("cookies.raffle.title")}</h2>
+        <CookieRaffle />
+      </div>
+
+      <div className={s.section}>
+        <h2 className={s.sectionTitle}>{t("cookies.history.title")}</h2>
+        <CookieHistory />
       </div>
     </div>
   );
