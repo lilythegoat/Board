@@ -27,6 +27,7 @@ import { displayName, useUsers } from "@/stores/users";
 import st from "@/components/settings/Settings.module.css";
 import { outranks } from "../../memberMenu";
 import { joinMethodLabel, ModView, roleDot, SignalIcon, signalLabel } from "./ModView";
+import { MemberExportButton } from "./MemberExportButton";
 import s from "./Members.module.css";
 
 const PAGE = 50;
@@ -314,6 +315,7 @@ export function ModMembers({ serverId }: { serverId: string }) {
           <Button size="sm" variant="secondary" onClick={() => setPruning(true)}>
             <Scissors size={14} aria-hidden="true" /> {t("members.prune.button")}
           </Button>
+          <MemberExportButton serverId={serverId} rows={rows ?? []} />
         ) : null}
       </div>
       {failed ? <LoadError message={t("members.loadFailed")} onRetry={() => void load(0)} /> : null}

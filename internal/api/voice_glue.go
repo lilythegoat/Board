@@ -400,7 +400,13 @@ func (s *Server) handleVoiceOp(ctx context.Context, c *gateway.Conn, op string, 
 			next.ServerDeaf = memberFlags&store.MemberVoiceDeafened != 0
 			keep = false
 		}
-		old, started := s.Voice.Join(next, keep)
+		// A voice channel at its user limit takes nobody else in; someone
+	// already in it (a rejoin after a reconnect) is not turned away.
+	if ch.UserLimit > 0 && !inSame && s.Voice.MemberCount(ch.ID) >= ch.UserLimit {
+		voiceErr(c, "channel_full", "That voice channel is full.")
+		return
+	}
+	old, started := s.Voice.Join(next, keep)
 		if old != nil && old.ChannelID != ch.ID {
 			s.broadcastVoiceLeave(ctx, *old)
 		} else if old != nil && old.ConnID != c.ID() {

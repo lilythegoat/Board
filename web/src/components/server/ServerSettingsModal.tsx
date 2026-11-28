@@ -26,12 +26,14 @@ const DiscoverySettingsPage = readyPage(() => import("./pages/DiscoverySettingsP
 const SafetyPage = readyPage(() => import("./pages/SafetyPage"));
 const RulesPage = readyPage(() => import("./pages/RulesPage"));
 const BanAppealsPage = readyPage(() => import("./pages/BanAppealsPage"));
+const WelcomePage = readyPage(() => import("./pages/WelcomePage"));
+const JoinQuestionsPage = readyPage(() => import("./pages/JoinQuestionsPage"));
 
 const PAGES: Record<string, ReadyPage<never>> = {
   overview: OverviewPage, tag: ServerTagPage, roles: RolesPage, members: MembersPage, bans: BansPage, invites: InvitesPage, audit: AuditLogPage,
   encryption: EncryptionPage, emoji: EmojiPage, stickers: ServerStickersPage, integrations: IntegrationsPage, delete: DeleteServerPage,
   automod: AutomodPage, discovery: DiscoverySettingsPage, safety: SafetyPage,
-  rules: RulesPage, banAppeals: BanAppealsPage,
+  rules: RulesPage, banAppeals: BanAppealsPage, welcome: WelcomePage, questions: JoinQuestionsPage,
 } as unknown as Record<string, ReadyPage<never>>;
 
 export default function ServerSettingsModal({ onClose, serverId, page: initial }: { onClose: () => void; serverId: string; page?: string | undefined }) {
@@ -41,6 +43,8 @@ export default function ServerSettingsModal({ onClose, serverId, page: initial }
   const owner = !!st && st.server.owner_id === meId;
   const pages: { id: string; label: string; ok: boolean; group: number; danger?: boolean }[] = [
     { id: "overview", label: t("server.channelSettings.overview"), ok: canI(st, P.MANAGE_SERVER), group: 0 },
+    { id: "welcome", label: t("board40.welcome.title"), ok: canI(st, P.MANAGE_SERVER), group: 0 },
+    { id: "questions", label: t("board40.joinQuestions.title"), ok: canI(st, P.MANAGE_SERVER), group: 0 },
     { id: "tag", label: t("serverTag.page.title"), ok: canI(st, P.MANAGE_SERVER), group: 0 },
     { id: "roles", label: t("server.members.roles"), ok: canI(st, P.MANAGE_ROLES), group: 0 },
     { id: "emoji", label: t("modals.customStatus.emoji"), ok: true, group: 0 },
@@ -78,6 +82,8 @@ export default function ServerSettingsModal({ onClose, serverId, page: initial }
   if (owner) groups.push({ head: "", items: [{ id: "delete", label: t("server.deleteServer.deleteServer"), danger: true }] });
   const body =
     page === "overview" ? <OverviewPage serverId={serverId} /> :
+    page === "welcome" ? <WelcomePage serverId={serverId} /> :
+    page === "questions" ? <JoinQuestionsPage serverId={serverId} /> :
     page === "tag" ? <ServerTagPage serverId={serverId} /> :
     page === "roles" ? <RolesPage serverId={serverId} /> :
     page === "members" ? <MembersPage serverId={serverId} /> :

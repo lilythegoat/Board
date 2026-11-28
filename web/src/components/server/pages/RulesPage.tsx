@@ -9,6 +9,7 @@ import { useUI } from "@/stores/ui";
 import st from "@/components/settings/Settings.module.css";
 import { SaveBar } from "../SettingsLayer";
 import s from "./RulesPage.module.css";
+import { RulesAcceptance } from "./RulesAcceptance";
 
 /** The rules as a list: one rule to a line in the text the server keeps. */
 function ruleLines(rules: string): string[] {
@@ -46,6 +47,7 @@ export default function RulesPage({ serverId }: { serverId: string }) {
             ))}
           </ol>
         )}
+        <RulesAcceptance serverId={serverId} />
       </>
     );
   }
@@ -74,6 +76,9 @@ export default function RulesPage({ serverId }: { serverId: string }) {
           <TextArea value={text} onChange={(e) => setDraft(e.target.value)} rows={10} maxLength={4000} placeholder={t("serverRules.placeholder")} data-testid="server-rules-editor" />
         </Field>
       </div>
+
+      <RulesAcceptance serverId={serverId} />
+
       <SaveBar dirty={dirty} busy={busy} onReset={() => setDraft(null)} onSave={() => void save()} />
     </>
   );

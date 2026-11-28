@@ -14,6 +14,9 @@ const RecoverPage = lazyPage(() => import("@/pages/RecoverPage"));
 const FriendsPage = lazyPage(() => import("@/pages/FriendsPage"));
 const DMPage = lazyPage(() => import("@/pages/DMPage"));
 const ServerPage = lazyPage(() => import("@/pages/ServerPage"));
+const ServerInsightsPage = lazyPage(() => import("@/pages/ServerInsightsPage"));
+const ServerEventsPage = lazyPage(() => import("@/pages/ServerEventsPage"));
+const ServerQuestionsPage = lazyPage(() => import("@/pages/ServerQuestionsPage"));
 const InvitePage = lazyPage(() => import("@/pages/InvitePage"));
 const StickerPackPage = lazyPage(() => import("@/pages/StickerPackPage"));
 const DownloadPage = lazyPage(() => import("@/pages/DownloadPage"));
@@ -141,6 +144,9 @@ export function AppRoutes() {
                   <Route path="@discover" element={<DiscoveryPage />} />
                   <Route path="@me/:channelId" element={<DMPage />} />
                   <Route path="@me/:channelId/:messageId" element={<DMPage />} />
+                  <Route path=":serverId/insights" element={<ServerInsightsPage />} />
+                  <Route path=":serverId/events" element={<ServerEventsPage />} />
+                  <Route path=":serverId/questions" element={<ServerQuestionsPage />} />
                   <Route path=":serverId" element={<ServerPage />} />
                   <Route path=":serverId/:channelId" element={<ServerPage />} />
                   <Route path=":serverId/:channelId/:messageId" element={<ServerPage />} />

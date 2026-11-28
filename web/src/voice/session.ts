@@ -23,6 +23,7 @@ import { useSettings } from "@/stores/settings";
 import { useUI } from "@/stores/ui";
 import { displayName, useUsers } from "@/stores/users";
 import { participantsOf, useVoice } from "@/stores/voice";
+import { voiceChannelFull } from "./limit";
 import { useVoiceLocal } from "@/stores/voiceLocal";
 import { closeRingNotice, missedNotice, ringNotice } from "./callNotice";
 import { allDeclined, callDeclined, callEnded, callLine, callStarted, callTimedOut, callsAfterReady, installCallRecord } from "./callRecord";
@@ -256,6 +257,13 @@ export async function joinVoice(channelId: string): Promise<void> {
   const mute = activeMute(useNexa.getState().state);
   if (mute) {
     useUI.getState().toast(mutedSentence(mute), "error");
+    return;
+  }
+  // A voice channel at its user limit says so here, in the reader's
+  // language, before the call starts; the server refuses the join too.
+  if (voiceChannelFull(channelId)) {
+    const limit = useChannels.getState().byId[channelId]?.user_limit ?? 0;
+    useUI.getState().toast(tr_("board40.voiceLimit.full", { limit }), "error");
     return;
   }
   // Made here, inside the tap, because iOS only lets audio start in a gesture

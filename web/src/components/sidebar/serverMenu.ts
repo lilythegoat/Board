@@ -129,6 +129,9 @@ export const serverMenu = defineMenu<ServerMenuCtx>("server", [
     button("serverNotifications", ({ serverId, openModal }) => !!serverOf(serverId) && { id: "notif", label: t("modals.serverNotifications.notificationSettings"), onSelect: () => openModal("serverNotifications", { serverId }) }),
     // the server's rules, for every member to read (the page edits them only for whoever manages the server)
     button("serverRules", ({ serverId, openModal }) => !!serverOf(serverId) && { id: "rules", label: t("serverRules.title"), onSelect: () => openModal("serverSettings", { serverId, page: "rules" }) }),
+    button("serverEvents", ({ serverId, nav }) => !!serverOf(serverId) && { id: "events", label: t("board40.menu.events"), onSelect: () => nav(`/channels/${serverId}/events`) }),
+    button("serverInsights", ({ serverId, nav }) => canI(serverOf(serverId), P.MANAGE_SERVER) && { id: "insights", label: t("board40.menu.insights"), onSelect: () => nav(`/channels/${serverId}/insights`) }),
+    button("serverQuestions", ({ serverId, nav }) => !!serverOf(serverId) && { id: "questions", label: t("board40.menu.questions"), onSelect: () => nav(`/channels/${serverId}/questions`) }),
   ],
   [
     button("editServerProfile", ({ serverId, openModal }) => !!serverOf(serverId) && { id: "profile", label: t("sidebar.serverMenu.editServerProfile"), onSelect: () => openModal("settings", { page: "profiles", serverId }) }),

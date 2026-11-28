@@ -2809,6 +2809,8 @@ func (s *Server) joined(r *http.Request, srv *store.Server, me *store.User, memb
 			s.systemMessage(r, ch, me.ID, "system_join", []ids.ID{me.ID}, nil)
 		}
 	}
+	// the owner's welcome message, if one is set, goes where someone joined
+	s.postServerWelcome(r, srv, me)
 	// AutoMod reads the newcomer's name before anyone else has to
 	s.checkProfileRules(r, srv, me.ID)
 	s.Bcast.KeysMaybeNeeded(srv.ID)

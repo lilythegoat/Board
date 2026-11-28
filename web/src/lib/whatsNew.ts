@@ -26,6 +26,19 @@ export interface Release {
 /** Newest first. */
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-04",
+    items: [
+      { icon: Users, title: "whatsNew.r20261204.insightsTitle", body: "whatsNew.r20261204.insightsBody" },
+      { icon: Timer, title: "whatsNew.r20261204.eventsTitle", body: "whatsNew.r20261204.eventsBody" },
+      { icon: Megaphone, title: "whatsNew.r20261204.welcomeTitle", body: "whatsNew.r20261204.welcomeBody" },
+      { icon: Volume2, title: "whatsNew.r20261204.voiceLimitTitle", body: "whatsNew.r20261204.voiceLimitBody" },
+      { icon: StickyNote, title: "whatsNew.r20261204.notesTitle", body: "whatsNew.r20261204.notesBody" },
+      { icon: ClipboardCopy, title: "whatsNew.r20261204.exportTitle", body: "whatsNew.r20261204.exportBody" },
+      { icon: MessageCircleMore, title: "whatsNew.r20261204.questionsTitle", body: "whatsNew.r20261204.questionsBody" },
+      { icon: ShieldCheck, title: "whatsNew.r20261204.rulesAcceptTitle", body: "whatsNew.r20261204.rulesAcceptBody" },
+    ],
+  },
+  {
     id: "2026-11-06.2",
     items: [
       { icon: Timer, title: "whatsNew.r202611062.perfTitle", body: "whatsNew.r202611062.perfBody" },

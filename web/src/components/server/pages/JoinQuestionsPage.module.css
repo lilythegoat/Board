@@ -1,0 +1,49 @@
+.answers {
+  margin-top: 28px;
+}
+
+.answersTitle {
+  font-size: 16px;
+  font-weight: 650;
+  margin: 0 0 12px;
+}
+
+.answerCard {
+  border: 1px solid var(--text-muted);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+.answerWho {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.answerName {
+  font-weight: 600;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.answerWhen {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.answerLine {
+  margin-top: 10px;
+}
+
+.answerQ {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.answerA {
+  white-space: pre-wrap;
+  margin-top: 2px;
+}

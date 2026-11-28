@@ -5,6 +5,8 @@ import { useChannels } from "@/stores/channels";
 import { AutomodAlert } from "./AutomodAlert";
 import { CallLine } from "@/components/voice/CallLine";
 import type { DecryptedMessage } from "@/stores/messages";
+import { useEffect, useState } from "react";
+import { board40Servers } from "@/api/board40servers";
 import { useUI } from "@/stores/ui";
 import { useUsers, displayName } from "@/stores/users";
 import { openProfilePopout } from "@/stores/profilePopout";
@@ -19,6 +21,29 @@ import { t, Tr } from "@/i18n";
 export function SystemMessage({ msg }: { msg: DecryptedMessage }) {
   if (msg.type === "system_automod") return <AutomodAlert msg={msg} />;
   return <PlainSystemMessage msg={msg} />;
+}
+
+function WelcomeLine({ msg, member }: { msg: DecryptedMessage; member: React.ReactNode }) {
+  // The welcome text lives on the server, not in the message (system
+  // messages carry no text), so it is read when the line is drawn; the
+  // server's own text wins, and the plain default covers a missing one.
+  const serverId = useChannels((c) => c.byId[msg.channel_id]?.server_id);
+  const [text, setText] = useState<string | null>(null);
+  useEffect(() => {
+    if (!serverId) return;
+    let alive = true;
+    board40Servers.welcome(serverId).then((r) => { if (alive) setText(r.text); }).catch(() => undefined);
+    return () => { alive = false; };
+  }, [serverId]);
+  if (!text) return <Tr id="board40.welcomeLine.default" values={{ user: member }} />;
+  const parts = text.split("{user}");
+  return (
+    <span dir="auto">
+      {parts.map((p, i) => (
+        <span key={i}>{p}{i < parts.length - 1 ? member : null}</span>
+      ))}
+    </span>
+  );
 }
 
 function PlainSystemMessage({ msg }: { msg: DecryptedMessage }) {
@@ -80,6 +105,9 @@ function PlainSystemMessage({ msg }: { msg: DecryptedMessage }) {
       break;
     case "system_join":
       body = <Tr id="chat.systemMessage.joined" values={{ actor: A }} />;
+      break;
+    case "system_welcome":
+      body = <WelcomeLine msg={msg} member={T} />;
       break;
     case "system_thread": {
       // a thread started on its own: its note is what it hangs from

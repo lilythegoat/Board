@@ -1,0 +1,51 @@
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+
+.back {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 12px 0 0;
+}
+
+.sub {
+  color: var(--text-muted);
+  margin: 4px 0 0;
+}
+
+.intro {
+  margin: 16px 0 0;
+}
+
+.done {
+  color: var(--text-muted);
+  margin: 8px 0 0;
+}
+
+.empty {
+  color: var(--text-muted);
+  margin: 24px 0 0;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.actions {
+  margin-top: 16px;
+}

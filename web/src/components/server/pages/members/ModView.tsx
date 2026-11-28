@@ -23,6 +23,7 @@ import { useUI } from "@/stores/ui";
 import { displayName, useUsers } from "@/stores/users";
 import { outranks } from "../../memberMenu";
 import s from "./Members.module.css";
+import { MemberNotes } from "./MemberNotes";
 
 /** How someone came in, in words. */
 export function joinMethodLabel(method: string | undefined): string {
@@ -204,6 +205,7 @@ export function ModView({ serverId, userId, onClose, onChanged }: { serverId: st
                   {detail.role_ids.length === 0 ? <span className={s.more}>{t("members.mod.noRoles")}</span> : null}
                 </div>
               </div>
+              <MemberNotes serverId={serverId} userId={userId} />
               {above ? (
                 <div className={s.block}>
                   <h3 className={s.blockHead}>{t("members.mod.do")}</h3>
