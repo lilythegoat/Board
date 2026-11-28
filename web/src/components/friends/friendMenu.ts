@@ -1,5 +1,8 @@
+import { profileExtras as profileExtrasApi } from "@/api/profileExtras";
 import { copyBotIdItem } from "@/lib/copyId";
 import type { Relationship } from "@/api/types";
+import { useRelationships } from "@/stores/relationships";
+import { useUI } from "@/stores/ui";
 import { about, button, defineMenu } from "@/lib/contextMenus/registry";
 import { copyAndSay } from "@/lib/copyText";
 import { confirmRemoveFriend, openBlockDialog, unblockUser } from "@/lib/friendship";
@@ -20,6 +23,18 @@ export const friendMenu = defineMenu<FriendMenuCtx>("friend", [
     button("viewFriendProfile", ({ profile }) => ({ id: "profile", label: t("profile.profile.profile"), onSelect: profile })),
     button("messageFriend", ({ message }) => ({ id: "msg", label: t("profile.profileCard.message"), onSelect: message })),
     button("callFriend", ({ rel, call }) => rel.type === "friend" && { id: "call", label: t("chat.chat.startVoiceCall"), onSelect: call }),
+    // Starring pins them to the top of the friends list, and only there.
+    button("closeFriend", ({ rel }) =>
+      rel.type === "friend" && {
+        id: "close",
+        label: rel.close_friend ? t("friends.unstarCloseFriend") : t("friends.starCloseFriend"),
+        onSelect: () =>
+          void profileExtrasApi
+            .setCloseFriend(rel.user.id, !rel.close_friend)
+            .then((updated) => useRelationships.getState().set(updated))
+            .catch(() => useUI.getState().toast(t("friends.couldNotUpdate"), "error")),
+      },
+    ),
   ],
   [
     button("removeFriend", ({ rel }) => rel.type === "friend" && { id: "rm", label: t("profile.profileCard.removeFriend"), danger: true, onSelect: () => confirmRemoveFriend(rel.user) }),

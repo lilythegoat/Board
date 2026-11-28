@@ -11,7 +11,7 @@ import (
 
 // Relationships lists everything from uid's point of view.
 func (s *Store) Relationships(ctx context.Context, uid ids.ID) ([]*Relationship, error) {
-	rows, err := s.db.R.QueryContext(ctx, `SELECT user_id, target_id, type, nickname, request_note, created_at FROM relationships WHERE user_id = ? ORDER BY created_at`, int64(uid))
+	rows, err := s.db.R.QueryContext(ctx, `SELECT user_id, target_id, type, nickname, request_note, close_friend, created_at FROM relationships WHERE user_id = ? ORDER BY created_at`, int64(uid))
 	if err != nil {
 		return nil, err
 	}
@@ -19,7 +19,7 @@ func (s *Store) Relationships(ctx context.Context, uid ids.ID) ([]*Relationship,
 	out := []*Relationship{}
 	for rows.Next() {
 		var r Relationship
-		if err := rows.Scan(&r.UserID, &r.TargetID, &r.Type, &r.Nickname, &r.Note, &r.CreatedAt); err != nil {
+		if err := rows.Scan(&r.UserID, &r.TargetID, &r.Type, &r.Nickname, &r.Note, &r.CloseFriend, &r.CreatedAt); err != nil {
 			return nil, err
 		}
 		out = append(out, &r)
@@ -30,7 +30,7 @@ func (s *Store) Relationships(ctx context.Context, uid ids.ID) ([]*Relationship,
 // Relationship returns the row uid → target, or ErrNotFound.
 func (s *Store) Relationship(ctx context.Context, uid, target ids.ID) (*Relationship, error) {
 	var r Relationship
-	err := s.db.R.QueryRowContext(ctx, `SELECT user_id, target_id, type, nickname, request_note, created_at FROM relationships WHERE user_id = ? AND target_id = ?`, int64(uid), int64(target)).Scan(&r.UserID, &r.TargetID, &r.Type, &r.Nickname, &r.Note, &r.CreatedAt)
+	err := s.db.R.QueryRowContext(ctx, `SELECT user_id, target_id, type, nickname, request_note, close_friend, created_at FROM relationships WHERE user_id = ? AND target_id = ?`, int64(uid), int64(target)).Scan(&r.UserID, &r.TargetID, &r.Type, &r.Nickname, &r.Note, &r.CloseFriend, &r.CreatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}

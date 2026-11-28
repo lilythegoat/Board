@@ -1,5 +1,5 @@
 import { personText } from "@/lib/personText";
-import { Check, Copy, MessageSquare, MessageSquarePlus, MoreVertical, Phone, Plus, Search, UserPlus, Users, X } from "lucide-react";
+import { Check, Copy, MessageSquare, MessageSquarePlus, MoreVertical, Phone, Plus, Search, Star, UserPlus, Users, X } from "lucide-react";
 import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { channels as channelsApi } from "@/api/channels";
@@ -16,6 +16,9 @@ import { Button } from "@/components/common/Button";
 import { Field, TextArea } from "@/components/common/TextInput";
 import { Tooltip } from "@/components/common/Tooltip";
 import { RequestNote } from "@/components/friends/RequestNote";
+import { BirthdaysSection } from "@/components/friends/BirthdaysSection";
+import { FriendSuggestions } from "@/components/friends/FriendSuggestions";
+import { profileExtras as profileExtrasApi } from "@/api/profileExtras";
 import { audioContext } from "@/voice/media";
 import { joinVoice } from "@/voice/session";
 import { PageHeaderButtons } from "@/components/shell/PageHeader";
@@ -61,6 +64,8 @@ export function sortRelationships(list: Relationship[], tab: Tab, presenceOf: (i
   }
   const byName = (a: Relationship, b: Relationship) => collator.compare(a.user.display_name, b.user.display_name) || collator.compare(a.user.username, b.user.username);
   return [...list].sort((a, b) => {
+    // Close friends pin to the top of every tab, before presence or name.
+    if (a.close_friend !== b.close_friend) return a.close_friend ? -1 : 1;
     if (tab === "online") {
       const d = (PRESENCE_ORDER[presenceOf(a.user.id)] ?? 3) - (PRESENCE_ORDER[presenceOf(b.user.id)] ?? 3);
       if (d) return d;
@@ -166,6 +171,12 @@ export default function FriendsPage() {
           <AddFriend />
         ) : (
           <>
+            {!query.trim() && tab !== "pending" && tab !== "blocked" ? (
+              <>
+                <BirthdaysSection />
+                <FriendSuggestions />
+              </>
+            ) : null}
             <div className={s.search}>
               <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr_("chat.chat.search")} aria-label={tr_("friends.searchFriends")} />
               <Search size={20} />
@@ -253,6 +264,17 @@ function FriendRow({ rel, presenceUser, order, picking, picked }: { rel: Relatio
   const toast = useUI((u) => u.toast);
   const upsertChannel = useChannels((c) => c.upsert);
   const busy = useBusyWith(rel.user.id);
+  const setRel = useRelationships((r) => r.set);
+  // Starring is the row's own job: the server answers with the updated
+  // relationship, which is what the list renders from.
+  const toggleClose = async () => {
+    if (rel.type !== "friend") return;
+    try {
+      setRel(await profileExtrasApi.setCloseFriend(rel.user.id, !rel.close_friend));
+    } catch (err) {
+      toast(describeError(err, tr_("friends.couldNotUpdate")), "error");
+    }
+  };
   const status = statusOf(p);
   const cs = customStatus(p);
   const acts = activitiesOf(p);
@@ -354,6 +376,11 @@ function FriendRow({ rel, presenceUser, order, picking, picked }: { rel: Relatio
               <span className={s.rowBadge}><StaffMark rank={rankOf(rel.user.id, rel.user.flags)!} size={14} /></span>
             ) : null}
             <UserTag userId={rel.user.id} size="sm" />
+            {rel.close_friend ? (
+              <span style={{ color: "#e8a33d", display: "inline-flex" }} title={tr_("friends.closeFriend")} aria-label={tr_("friends.closeFriend")}>
+                <Star size={14} fill="currentColor" aria-hidden="true" />
+              </span>
+            ) : null}
             <span className={s.rowUser}>{presenceUser.username}</span>
           </span>
           {/* On a touch screen the username is never hovered into view, and it
@@ -365,6 +392,7 @@ function FriendRow({ rel, presenceUser, order, picking, picked }: { rel: Relatio
       <div className={s.actions}>
         {rel.type === "friend" ? (
           <>
+            <Tooltip text={rel.close_friend ? tr_("friends.unstarCloseFriend") : tr_("friends.starCloseFriend")}><button className={s.act} aria-label={rel.close_friend ? tr_("friends.unstarCloseFriend") : tr_("friends.starCloseFriend")} aria-pressed={rel.close_friend} onClick={() => void toggleClose()} data-testid="friend-close-toggle"><Star size={20} fill={rel.close_friend ? "currentColor" : "none"} /></button></Tooltip>
             <Tooltip text={tr_("profile.profileCard.message")}><button className={s.act} aria-label={tr_("profile.profileCard.message")} onClick={() => void message()} data-testid="friend-message"><MessageSquare size={20} /></button></Tooltip>
             <Tooltip text={tr_("chat.chat.startVoiceCall")}><button className={s.act} aria-label={tr_("chat.chat.startVoiceCall")} onClick={() => void call()} data-testid="friend-call"><Phone size={20} /></button></Tooltip>
             <Tooltip text={tr_("chat.chat.more")}><button className={s.act} aria-label={tr_("chat.chat.more")} onClick={more} data-testid="friend-more"><MoreVertical size={20} /></button></Tooltip>

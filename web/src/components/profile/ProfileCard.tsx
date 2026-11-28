@@ -26,6 +26,8 @@ import { useMyBadges } from "@/stores/myBadges";
 import { ServerTagChip } from "@/components/servertag/ServerTagChip";
 import { ProfileWidgets, WidgetPeek, type WidgetDesign } from "./Widgets";
 import { readWidgets, type Widget } from "@/lib/widgets";
+import { FavoriteServerCard } from "@/components/profile/FavoriteServerCard";
+import { ProfileAboutExtras } from "@/components/profile/ProfileAboutExtras";
 import { Tooltip } from "@/components/common/Tooltip";
 import { promptFields } from "@/components/modals/PromptModal";
 import { boardPlus } from "@/api/boardplus";
@@ -1082,6 +1084,8 @@ export function ProfileCard({ userId, variant, onClose, preview, previewWidgets,
         {noteSection}
         {aboutSection}
         {factSections}
+        {/* batch 3: birthday, profile song, and the extras editor on your own profile */}
+        <ProfileAboutExtras userId={userId} isMe={isMe} />
       </div>
     );
   } else if (tab === "widgets") {
@@ -1094,6 +1098,8 @@ export function ProfileCard({ userId, variant, onClose, preview, previewWidgets,
           </div>
         ) : null}
         <ProfileWidgets widgets={shownWidgets} variant="modal" onAdd={design?.widgets ? design.widgets.add : isMe && buttons ? editWidgets : undefined} design={design?.widgets} />
+        {/* batch 3: the account's favorite server, as a widget */}
+        <FavoriteServerCard userId={userId} />
         {!shownWidgets.length && !design && !(isMe && buttons) ? <p className={s.emptyTab}>{<Tr id="profile.tabs.noWidgets" values={{ name: <PersonName user={user}>{shownName}</PersonName> }} />}</p> : null}
       </div>
     );

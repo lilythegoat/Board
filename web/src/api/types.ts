@@ -956,6 +956,8 @@ export interface Relationship {
   nickname: string;
   /** On an incoming request, the note it came with: a sealed box (base64) only this account can open. */
   note?: string;
+  /** Starred: pins them to the top of the friends list. */
+  close_friend?: boolean;
   created_at: number;
 }
 

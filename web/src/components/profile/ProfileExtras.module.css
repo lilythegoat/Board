@@ -1,0 +1,141 @@
+.extras {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rowLabel {
+  font-weight: 600;
+}
+
+.rowToday {
+  font-weight: 700;
+}
+
+.songHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.editBtn {
+  align-self: flex-start;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.editorTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.field select,
+.field input {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+
+.birthdayRow {
+  display: flex;
+  gap: 8px;
+}
+
+.birthdayRow select {
+  flex: 1;
+}
+
+.hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.error {
+  margin: 0;
+  color: var(--text-danger, #d92d20);
+}
+
+.favCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.favIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 12px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 20px;
+  font-weight: 700;
+  overflow: hidden;
+}
+
+.favIcon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.favName {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.favSub {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.favText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.favTitle {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}

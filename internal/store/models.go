@@ -244,6 +244,7 @@ type Relationship struct {
 	Type      string `json:"type"` // friend | outgoing | incoming | blocked
 	Nickname  string `json:"nickname"`
 	Note      string `json:"note,omitempty"`
+	CloseFriend bool `json:"close_friend,omitempty"`
 	CreatedAt int64  `json:"created_at"`
 }
 
@@ -253,12 +254,13 @@ type RelationshipView struct {
 	Type      string     `json:"type"`
 	Nickname  string     `json:"nickname"`
 	Note      string     `json:"note,omitempty"`
+	CloseFriend bool `json:"close_friend,omitempty"`
 	CreatedAt int64      `json:"created_at"`
 }
 
 // View is r as its owner's clients see it, with other (the target) inline.
 func (r *Relationship) View(other PublicUser) RelationshipView {
-	return RelationshipView{User: other, Type: r.Type, Nickname: r.Nickname, Note: r.Note, CreatedAt: r.CreatedAt}
+	return RelationshipView{User: other, Type: r.Type, Nickname: r.Nickname, Note: r.Note, CloseFriend: r.CloseFriend, CreatedAt: r.CreatedAt}
 }
 
 // Channel is any conversation container: DM, group DM, or server channel.
