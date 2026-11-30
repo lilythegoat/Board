@@ -670,6 +670,11 @@ func (s *Server) handleMessageCreate(w http.ResponseWriter, r *http.Request) {
 	}
 	s.Bcast.EmitChannel(ch.ID, "message_create", full)
 	s.maybeSpawnCookieRain(ctx, ch.ID)
+	// a message in a 1:1 DM counts toward the pair's streak (store/streaks.go);
+	// group DMs, subchats and servers are not streaks
+	if ch.Type == "dm" {
+		s.maybeUpdateDMStreak(ctx, ch.ID, me.ID)
+	}
 	s.Bcast.KeysMaybeNeeded(env.Conv)
 	// the people a message in a private thread mentions are brought into it
 	if ch.Type == store.ChannelPrivateThread {

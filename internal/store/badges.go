@@ -29,6 +29,7 @@ const (
 	BadgeAppDeveloper = "app_developer" // one of their apps' bots is in AppDeveloperServers servers they do not own
 	BadgeGiftGiver    = "gift_giver"    // they paid for a plan someone else got; Level by GiftTiers
 	BadgeContributor  = "contributor"   // given by staff to people whose code Nexa merged
+	BadgeStreak365    = "streak_365"    // the pair kept a DM streak for 365 days; granted by the system, never taken back
 	EventBadgePrefix  = "event:"        // given by staff: "event:<badge_defs id>"
 )
 
@@ -44,7 +45,7 @@ const AppDeveloperServers = 5
 var GiftTiers = [3]int{1, 5, 20}
 
 // defaultBadgeOrder is where a badge goes when its holder has not placed it.
-var defaultBadgeOrder = []string{BadgeStaff, BadgePlan, BadgeOG, BadgeYears, BadgeContributor, BadgeBugHunter, BadgeAppDeveloper, BadgeGiftGiver}
+var defaultBadgeOrder = []string{BadgeStaff, BadgePlan, BadgeOG, BadgeYears, BadgeContributor, BadgeBugHunter, BadgeAppDeveloper, BadgeGiftGiver, BadgeStreak365}
 
 // Badge is one badge on a profile. Staff and plan carry nothing more: the
 // clients draw them from the account itself.
@@ -151,6 +152,9 @@ func (s *Store) earnedBadges(ctx context.Context, u *User, now time.Time) ([]Bad
 	}
 	if granted[BadgeContributor] {
 		out = append(out, Badge{ID: BadgeContributor})
+	}
+	if granted[BadgeStreak365] {
+		out = append(out, Badge{ID: BadgeStreak365})
 	}
 	var one int
 	switch err := s.db.R.QueryRowContext(ctx, `SELECT 1 FROM bug_reports WHERE user_id = ? AND status = ? LIMIT 1`, int64(u.ID), BugResolved).Scan(&one); {

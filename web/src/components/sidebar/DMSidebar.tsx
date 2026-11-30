@@ -24,6 +24,8 @@ import { useUI } from "@/stores/ui";
 import type { MenuPlacement } from "@/lib/contextMenus/registry";
 import { useUsers } from "@/stores/users";
 import { useRelationships } from "@/stores/relationships";
+import { useDMStreaks } from "@/stores/dmStreaks";
+import { DMStreakFlame } from "@/components/chat/DMStreak";
 import { pickClick, usePick } from "@/stores/pick";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { iconUrl } from "@/api/users";
@@ -128,6 +130,11 @@ export function DMSidebar() {
     if (!was.open) patch({ nexaClosed: 0 });
     else if (was.listed) nav("/channels/@me", { replace: true });
   }, [settingsLoaded, nexaOpen, nexa, settings.nexaClosed, patch, nav]);
+
+  // a DM list's streak flames arrive with it, once per sign-in
+  useEffect(() => {
+    void useDMStreaks.getState().load().catch(() => undefined);
+  }, []);
 
   // Picking something closes the phone drawer, even the page already open,
   // which navigating to the same address would not.
@@ -484,6 +491,8 @@ export function DMSidebar() {
                 {rank ? <StaffMark rank={rank} size={14} /> : null}
                 {tagOf ? <BotTag userId={tagOf} /> : null}
                 {tagOf ? <UserTag userId={tagOf} size="sm" /> : null}
+                {/* the pair's streak, Xbox-style: a flame and the number beside the name */}
+                {ch.type === "dm" ? <DMStreakFlame channelId={ch.id} compact /> : null}
               </span>
               <DraftPreview channelId={ch.id} fallback={sub} />
             </span>

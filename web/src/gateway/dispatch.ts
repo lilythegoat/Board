@@ -2,6 +2,9 @@ import type { ReportReceipt, SafetyReport } from "@/api/reports";
 import { useMyReports } from "@/stores/myReports";
 import { useBilling } from "@/stores/billing";
 import { useCookieRain } from "@/stores/cookieRain";
+import { useDMStreaks } from "@/stores/dmStreaks";
+import { t } from "@/i18n";
+import { channelDisplayName, friendNicknames } from "@/lib/names";
 import type { GatewayEvent, MentionMeta } from "./events";
 import { useAuth } from "@/stores/auth";
 import { useChannels } from "@/stores/channels";
@@ -628,6 +631,16 @@ export async function applyEvent(e: GatewayEvent): Promise<void> {
     case "cookie_rain_claimed":
       useCookieRain.getState().claimed(e.d.drop_id, e.d.winner_id);
       return;
+    case "dm_streak": {
+      useDMStreaks.getState().set(e.d);
+      // a streak milestone is an achievement, Xbox-style: say so at once,
+      // with the friend's name; the 365 badge gets its own cheer
+      const ch = useChannels.getState().byId[e.d.channel_id];
+      const name = ch ? channelDisplayName(ch, useUsers.getState().byId, useAuth.getState().me?.id, friendNicknames(useRelationships.getState().byUser)) : t("names.unknownUser");
+      if (e.d.badge_granted) useUI.getState().toast(t("streaks.badgeEarned", { name }), "success");
+      else if (e.d.milestone) useUI.getState().toast(t("streaks.milestone", { count: e.d.milestone, name }), "success");
+      return;
+    }
     case "relationship_add": {
       const before = useRelationships.getState().byUser[e.d.user.id]?.type;
       useRelationships.getState().set(e.d);

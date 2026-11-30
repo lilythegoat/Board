@@ -42,6 +42,7 @@ import { isUnread, useReadStates } from "@/stores/readStates";
 import { jumpToFirstUnread } from "@/lib/firstUnread";
 import { joinVoice, toggleCamera } from "@/voice/session";
 import { MessageList } from "./MessageList";
+import { DMStreakFlame } from "./DMStreak";
 import { SubchatPanel } from "./SubchatPanel";
 import { PinsPanel } from "./PinsPanel";
 import { ProfileCard } from "@/components/profile/ProfileCard";
@@ -281,6 +282,8 @@ export function ChatView({ channel }: { channel: Channel }) {
             ) : (
               <span className={s.hName} dir="auto">{name}</span>
             )}
+            {/* the pair's streak, Xbox-style: a flame and the number beside the name */}
+            {channel.type === "dm" ? <DMStreakFlame channelId={channel.id} /> : null}
           </>
         )}
         {isSub ? (

@@ -1,4 +1,4 @@
-import { Bot, Bug, CalendarHeart, Gift, Star, Wrench, type LucideIcon } from "lucide-react";
+import { Bot, Bug, CalendarHeart, Flame, Gift, Star, Wrench, type LucideIcon } from "lucide-react";
 import type { Badge, PublicUser } from "@/api/types";
 import { t } from "@/i18n";
 import { rankName, rankOf } from "@/lib/staffRank";
@@ -62,6 +62,10 @@ export function badgeLook(b: Badge): BadgeLook | null {
     }
     case CONTRIBUTOR:
       return { tone: "contributor", Icon: Wrench, label: t("badges.contributor"), tip: t("badges.contributorTip") };
+    case "streak_365":
+      // the pair kept a DM streak for 365 days; granted by the system, and
+      // it stays even if the streak later breaks
+      return { tone: "event", Icon: Flame, label: t("badges.streak365"), tip: t("badges.streak365Tip") };
     default:
       if (isEventBadge(b.id) && b.name) // a badge staff made says its own name, and what it is for in its description
       return { tone: "event", iconName: b.icon, color: b.color, label: b.name, tip: b.description ?? "" };

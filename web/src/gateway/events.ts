@@ -1,6 +1,7 @@
 import type { ReportReceipt, SafetyReport } from "@/api/reports";
 import type { DiscordState } from "@/api/connections";
 import type { CookieRainDrop } from "@/api/board40";
+import type { DMStreak } from "@/api/dmStreaks";
 import type {
   AuditEntry,
   AutomodEvent,
@@ -77,6 +78,8 @@ export type GatewayEvent =
   | { t: "cookie_rain"; d: CookieRainDrop }
   /** A Cookie rain drop was claimed: every watching client clears it. */
   | { t: "cookie_rain_claimed"; d: { drop_id: Snowflake; channel_id: Snowflake; winner_id: Snowflake; amount: number } }
+  /** A 1:1 DM's streak changed (api/streaks.go): both friends hear it live. */
+  | { t: "dm_streak"; d: DMStreak }
   | { t: "relationship_add"; d: Relationship }
   | { t: "relationship_remove"; d: { user_id: Snowflake } }
   | { t: "read_state"; d: ReadState }
